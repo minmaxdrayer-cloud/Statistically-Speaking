@@ -56,7 +56,7 @@
     if (s === "AVG" || s === "OBP" || s === "SLG") return v.toFixed(3).replace(/^0/, "");
     if (s === "OPS") return v >= 1 ? v.toFixed(3) : v.toFixed(3).replace(/^0/, "");
     if (s === "ERA" || s === "WHIP" || s === "K9" || s === "YPC") return v.toFixed(2);
-    return String(Math.round(v));
+    return Math.round(v).toLocaleString("en-US");
   }
   function sum(rows, SUM) {
     const t = { G: rows.length }; for (const s of SUM) t[s] = 0;
@@ -172,7 +172,11 @@
     else if (kind === "rate") verb = `{A} has a higher ${noun} than {B} (${a} to ${b}, minimum ${min} ${denName(den)} each)`;
     else if (den === "G") verb = `{A} averages fewer ${noun} per game than {B} (${a} to ${b}, minimum ${min} games each)`;
     else verb = `{A} has a lower ${noun} than {B} (${a} to ${b}, minimum ${den === "OUT" ? min / 3 : min} ${denName(den)} each)`;
-    return { text: `${P}, ${verb}.`, label: shortLabel(c.sub, role, ctx), stat: short, a, b, games: [c.ga, c.gb] };
+    const minTxt = kind === "rate" || (kind === "low" && den !== "G") ? `Minimum ${den === "OUT" && kind === "low" ? min / 3 : min} ${denName(den)} each`
+      : kind === "low" ? `Minimum ${min} games each` : kind === "pg" ? "Per game" : "";
+    const title = (kind === "pg" ? noun + " per game" : kind === "low" && den === "G" ? noun + " per game" : noun);
+    return { text: `${P}, ${verb}.`, label: shortLabel(c.sub, role, ctx), stat: short, a, b, games: [c.ga, c.gb],
+      title, phrase: P, min: minTxt, low: kind === "low" };
   }
   const denName = d => ({ PA: "plate appearances", AB: "at-bats", OUT: "innings", FGA: "field-goal attempts", "3PA": "three-point attempts", FTA: "free-throw attempts", ATT: "pass attempts", CAR: "carries", G: "games" }[d] || d);
 
@@ -188,7 +192,7 @@
     return defs.map(d => {
       const va = d[0] === "G" ? TA.G : value(role, TA, d), vb = d[0] === "G" ? TB.G : value(role, TB, d);
       const low = d[1] === "low" || d[0] === "INT";
-      return { label: d[3], a: d[0] === "G" ? String(va) : show(role, d, va), b: d[0] === "G" ? String(vb) : show(role, d, vb), win: va === vb ? 0 : (low ? va < vb : va > vb) ? 1 : 2 };
+      return { label: d[3], a: d[0] === "G" ? va.toLocaleString("en-US") : show(role, d, va), b: d[0] === "G" ? vb.toLocaleString("en-US") : show(role, d, vb), win: va === vb ? 0 : (low ? va < vb : va > vb) ? 1 : 2 };
     });
   }
 

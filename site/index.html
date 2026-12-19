@@ -3,10 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Statistically Speaking</title>
+<title>Statistically Speaking — The Record Book of Oddly Specific Sports Stats</title>
+<meta name="description" content="Every MLB, NBA and NFL game, indexed for statistical distinction. Find the oddly specific splits where a player stands alone, settle debates with Stat War, and export broadcast-style stat graphics.">
+<link rel="canonical" href="https://statisticallyspeakingsports.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Statistically Speaking">
+<meta property="og:title" content="Statistically Speaking — The Record Book of Oddly Specific Sports Stats">
+<meta property="og:description" content="Every MLB, NBA and NFL game, indexed for statistical distinction.">
+<meta property="og:url" content="https://statisticallyspeakingsports.com/">
+<meta property="og:image" content="https://statisticallyspeakingsports.com/img/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://statisticallyspeakingsports.com/img/og.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#0c0d0f">
 <meta name="claude:search" content="Statistically Speaking: a deadpan sports record book for MLB, NBA and NFL that surfaces oddly specific broadcast-style distinctions. Search a player for the narrow splits where he stands alone, run Stat War to assemble the case that one player is better than another, query any split, and export broadcast-style graphics. A daily useless stat of the day.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f3f5f1,#0a120d);--ink:light-dark(#0c1a11,#e8eee9);--mute:light-dark(#56665b,#9aab9f);--line:light-dark(#d6ddd7,#24342b);--card:light-dark(#ffffff,#101b14);--band:#0e4a2a;--deep:#071f12;--gold:#ffc914;--red:#c8362b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -28,7 +44,13 @@ button{cursor:pointer}
 <style>
 .nav{background:var(--deep);color:#fff;position:sticky;top:0;z-index:20}
 .nav .wrap{display:flex;align-items:center;gap:16px;min-height:56px;flex-wrap:wrap}
-.brand{font:700 20px Oswald,sans-serif;letter-spacing:.5px;margin-right:auto}
+.brand{font:700 20px Oswald,sans-serif;letter-spacing:.5px;margin-right:auto;display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
+.brand img{width:38px;height:38px;display:block}
+.jump{display:flex;gap:4px 18px;flex-wrap:wrap;width:100%;padding:0 0 10px;font-size:14px}
+.jump a{color:rgba(255,255,255,.78);text-decoration:none;padding:6px 0}
+.jump a:hover{color:#fff}
+@media(max-width:600px){.hero{padding:20px 0 28px}.stage{margin-top:22px}.lt .main{padding:12px 14px}.lt .sub{padding:7px 14px}.card .cond{font-size:18px}.card{padding:12px 14px}}
+@media(max-width:600px){.nav .wrap{gap:4px 10px}.brand{font-size:17px}.brand img{width:32px;height:32px}.lgs a{padding:8px 13px;font-size:16px}.jump{gap:2px 16px}}
 .brand b{color:var(--gold)}
 .lgs{display:flex;gap:4px}
 .lgs a{color:#fff;text-decoration:none;font:700 18px Oswald,sans-serif;letter-spacing:1px;padding:10px 18px;border-radius:4px;min-height:44px;display:flex;align-items:center}
@@ -37,8 +59,9 @@ button{cursor:pointer}
 </style>
 <nav class="nav" aria-label="Leagues">
   <div class="wrap">
-    <span class="brand">Statistically <b>Speaking</b></span>
+    <a class="brand" href="#"><img src="img/logo-96.png" alt="" width="38" height="38"><span>Statistically <b>Speaking</b></span></a>
     <div class="lgs"><a href="#mlb" data-lg="mlb">MLB</a><a href="#nba" data-lg="nba">NBA</a><a href="#nfl" data-lg="nfl">NFL</a></div>
+    <div class="jump"><a href="#" data-j="player">Player distinctions</a><a href="#" data-j="war">Stat War</a><a href="#" data-j="builder">Query the record book</a><a href="#" data-j="about">Methodology</a></div>
   </div>
 </nav>
 
@@ -156,7 +179,8 @@ button{cursor:pointer}
 .finds button,.wbtns button,.card .gbtn{border:1px solid var(--line);background:none;color:var(--ink);border-radius:4px;padding:8px 12px;min-height:40px;font-weight:600;font-size:14px}
 .wbtns{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
 .wbtns button{background:var(--band);color:#fff;border:0}
-@media(max-width:600px){.finds li{grid-template-columns:minmax(0,1fr)}.finds .n,.finds .k{grid-column:1}}
+@media(max-width:600px){.finds li{grid-template-columns:auto minmax(0,1fr);padding:12px}.finds .n{font-size:18px}.finds .t{font-size:16px}.finds .k{grid-column:1/-1}.finds button{grid-column:2;justify-self:start;min-height:36px;padding:6px 12px}}
+.more{margin-top:12px;border:2px solid var(--ink);background:none;color:var(--ink);border-radius:4px;padding:10px 16px;min-height:44px;font-weight:600}
 </style>
 <section class="war" id="war">
   <div class="wrap">
@@ -176,7 +200,7 @@ button{cursor:pointer}
 .bld{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:36px 0 40px;margin-top:20px}
 .bld h2{font-size:clamp(30px,4.5vw,44px)}
 .bld .lede{color:var(--mute);margin:6px 0 20px;max-width:70ch}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
 .grid label,.conds label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
 .grid select,.grid input,.conds select,.conds input{height:44px;border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:0 10px;color:var(--ink)}
 .chk{flex-direction:row!important;align-items:center;gap:8px!important;padding-top:20px}
@@ -197,6 +221,15 @@ th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);whit
 th{font-size:13px;color:var(--mute);font-weight:600}
 th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}
 td.hl,th.hl{background:light-dark(#fff4c2,#3a3110);font-weight:600}
+@media(max-width:600px){
+  th:first-child,td:first-child{display:none}
+  th:nth-child(2),td:nth-child(2){position:sticky;left:0;background:var(--card);z-index:1;box-shadow:1px 0 0 var(--line);max-width:140px;white-space:normal}
+  th,td{padding:7px 8px}
+  th:nth-child(3),td:nth-child(3){white-space:normal;min-width:96px;max-width:110px;font-size:13px}
+  td:nth-child(2) button{font-size:14px}
+  .crow{grid-template-columns:minmax(0,1.6fr) minmax(0,.8fr) minmax(0,1fr)}
+  .bld,.war{padding-top:28px}
+}
 td button{background:none;border:0;padding:4px 0;color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:600;text-align:left}
 .near{margin-top:22px}
 .near h4{margin:0 0 6px;font-size:15px}
@@ -241,7 +274,7 @@ td button{background:none;border:0;padding:4px 0;color:inherit;text-decoration:u
 .about .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 40px}
 .about p{margin:0 0 10px;max-width:70ch}
 </style>
-<footer class="about wrap">
+<footer class="about wrap" id="about">
   <h3>Methodology</h3>
   <div class="cols">
     <p>Every player-game is sliced into a few hundred thousand splits: first N career games against each team, single seasons by month, opponent, weekday or role, age cutoffs, single games, and so on. For each split and pair of stats, a player makes the list when nobody else matched or beat him on both numbers. This is the standard methodology behind broadcast distinctions such as “the only player since 1954 to…”. Stat War applies the same method to two players, reviewing every split of their records and reporting those in which the selected player leads.</p>
@@ -251,16 +284,21 @@ td button{background:none;border:0;padding:4px 0;color:inherit;text-decoration:u
 </footer>
 
 <style>
-.gfx{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:60;display:grid;place-items:center;padding:16px}
+.gfx{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:60;display:grid;place-items:center;padding:16px;overflow:auto}
+@media(max-width:600px){.gfx{place-items:start center;padding:12px}.gbox canvas{max-height:62vh}.gfmt button,.gbar button{padding:8px 12px;font-size:14px}}
 .gfx[hidden]{display:none}
 .gbox{width:min(1100px,100%);display:grid;gap:12px}
-.gbox canvas{width:100%;height:auto;display:block;border-radius:4px;background:#222}
+.gbox canvas{max-width:100%;max-height:70vh;width:auto;height:auto;display:block;margin:0 auto;border-radius:4px;background:#111}
+.gfmt{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.gfmt button{border:1px solid rgba(255,255,255,.5);background:none;color:#fff;border-radius:4px;padding:8px 14px;min-height:40px;font-weight:600;font-size:14px}
+.gfmt button[aria-pressed=true]{background:#fff;color:#0c1a11}
 .gbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:#fff;font-size:14px}
 .gbar button{border:0;border-radius:4px;padding:10px 16px;min-height:44px;font-weight:600;background:var(--gold);color:#0c1a11}
 .gbar #gx{background:#fff}
 </style>
 <div class="gfx" id="gfx" hidden role="dialog" aria-modal="true" aria-label="Graphic preview">
-  <div class="gbox"><canvas id="gcv" width="1600" height="900"></canvas>
+  <div class="gbox"><div class="gfmt" role="group" aria-label="Graphic size"><button data-f="wide" aria-pressed="true">Wide · 16:9</button><button data-f="square" aria-pressed="false">Square · 1:1</button><button data-f="story" aria-pressed="false">Story · 9:16</button></div>
+  <canvas id="gcv" width="1600" height="900"></canvas>
   <div class="gbar"><button id="gdl">Download PNG</button><button id="gcp">Copy image</button><button id="gx">Close</button><span id="gmsg"></span></div></div>
 </div>
 
@@ -402,7 +440,7 @@ function metaLine(p) {
   return [p.t, p.pos, yrs, `${p.g.toLocaleString()} games`].filter(Boolean).join(" · ");
 }
 function showPlayer(i) {
-  const s = st(); s.cur = i; ROT = 0; const p = s.meta.players[i];
+  const s = st(); s.cur = i; ROT = 0; SHOWALL = false; const p = s.meta.players[i];
   $("pname").textContent = p.n; $("pmeta").textContent = metaLine(p);
   const good = p.s.filter(x => !x[2]), bad = p.s.filter(x => x[2]), top = good[0] || bad[0];
   $("stage").innerHTML = top ? ltHTML(p, top) :
@@ -410,12 +448,16 @@ function showPlayer(i) {
   $("hint").innerHTML = good.length + bad.length ? `${good.length} ${good.length === 1 ? "distinction" : "distinctions"} and ${bad.length} ${bad.length === 1 ? "cautionary note" : "cautionary notes"} on file for ${esc(p.n)}.${good.length > 1 ? `<button id="next">Next distinction →</button>` : ""}` : "";
   renderList(); snap();
 }
+let SHOWALL = false;
 function renderList() {
+  $("more")?.remove();
   const s = st(), p = s.meta.players[s.cur]; if (!p) return;
-  const Lst = p.s.filter(x => !!x[2] === SHOWBAD);
+  const all = p.s.filter(x => !!x[2] === SHOWBAD), cap = matchMedia("(max-width:600px)").matches ? 5 : 10;
+  const Lst = SHOWALL || all.length <= cap + 2 ? all : all.slice(0, cap);
   $("tgood").setAttribute("aria-pressed", !SHOWBAD); $("tbad").setAttribute("aria-pressed", SHOWBAD);
   $("plist").innerHTML = Lst.length ? Lst.map(x => `<div class="card${x[2] ? " bad" : ""}"><div class="cond">${esc(x[0])}</div><div class="foot"><span>${esc(x[1] || "")}</span><span><button class="gbtn" data-g="${s.cur}:${p.s.indexOf(x)}">Graphic</button> <button data-q="${s.cur}:${p.s.indexOf(x)}">See the list</button></span></div></div>`).join("")
     : `<p class="empty">${SHOWBAD ? "No cautionary notes on file." : "No distinctions on file."}</p>`;
+  if (Lst.length < all.length) $("plist").insertAdjacentHTML("afterend", `<button class="more" id="more">Show all ${all.length}</button>`);
 }
 
 // ---------------- search ----------------
@@ -439,8 +481,11 @@ document.addEventListener("click", e => {
   if (g) { const [i, k] = g.dataset.g.split(":").map(Number); const p = st().meta.players[i]; statGfx(L, p, p.s[k]); }
   if (e.target.id === "next") { const s = st(), p = s.meta.players[s.cur], g = p.s.filter(x => !x[2]); if (g.length) { ROT = (ROT + 1) % g.length; $("stage").innerHTML = ltHTML(p, g[ROT]); } }
 });
-$("tgood").addEventListener("click", () => { SHOWBAD = false; renderList(); });
-$("tbad").addEventListener("click", () => { SHOWBAD = true; renderList(); });
+$("tgood").addEventListener("click", () => { SHOWBAD = false; SHOWALL = false; renderList(); });
+$("tbad").addEventListener("click", () => { SHOWBAD = true; SHOWALL = false; renderList(); });
+document.addEventListener("click", e => { if (e.target.id === "more") { SHOWALL = true; renderList(); } });
+document.querySelectorAll("[data-j]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); $(a.dataset.j).scrollIntoView({behavior: "smooth", block: "start"}); }));
+document.querySelector(".brand").addEventListener("click", e => { e.preventDefault(); scrollTo({top: 0, behavior: "smooth"}); });
 
 // ---------------- builder ----------------
 function setupBuilder() {
@@ -567,20 +612,27 @@ const COLORS = {mlb: ["#0e4a2a", "#071f12"], nba: ["#8f3510", "#2b1206"], nfl: [
 const FOOT = {mlb: "Regular season, 2000 to present. Source: Retrosheet (retrosheet.org).",
   nba: "Regular season, 2001-02 to present. Source: ESPN box scores via sportsdataverse.",
   nfl: "Regular season, 1999 to present. Source: nflverse."};
-let GNAME = "graphic";
-async function openGfx(kind, data, name, lg) {
-  lg = lg || L; GNAME = String(name).replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "graphic";
-  $("gmsg").textContent = ""; $("gfx").hidden = false;
-  await Gfx[kind]($("gcv"), {band: COLORS[lg][0], deep: COLORS[lg][1], league: LG[lg].name, since: LG[lg].since, footer: FOOT[lg]}, data);
-  $("gdl").focus();
+const SRC = {mlb: "Source: Retrosheet", nba: "Source: ESPN box scores", nfl: "Source: nflverse"};
+let GNAME = "graphic", GCUR = null, GF = "wide";
+try { GF = localStorage.getItem("ss-gfmt") || "wide"; } catch (e) {}
+async function drawGfx() {
+  const g = GCUR; if (!g) return;
+  document.querySelectorAll(".gfmt button").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === GF));
+  await Gfx.render($("gcv"), GF, g.type, {band: COLORS[g.lg][0], deep: COLORS[g.lg][1], league: LG[g.lg].name, since: LG[g.lg].since}, g.data);
 }
+async function openGfx(type, data, name, lg) {
+  lg = lg || L; GNAME = String(name).replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "graphic";
+  GCUR = {type, data, lg}; $("gmsg").textContent = ""; $("gfx").hidden = false;
+  await drawGfx(); $("gdl").focus();
+}
+document.querySelectorAll(".gfmt button").forEach(b => b.addEventListener("click", () => { GF = b.dataset.f; try { localStorage.setItem("ss-gfmt", GF); } catch (e) {} drawGfx(); }));
 const closeGfx = () => { $("gfx").hidden = true; };
 $("gx").addEventListener("click", closeGfx);
 $("gfx").addEventListener("click", e => { if (e.target.id === "gfx") closeGfx(); });
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("gfx").hidden) closeGfx(); });
 $("gdl").addEventListener("click", () => {
   $("gcv").toBlob(b => {
-    try { const u = URL.createObjectURL(b), a = document.createElement("a"); a.href = u; a.download = GNAME + ".png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); $("gmsg").textContent = "Saved as " + GNAME + ".png"; }
+    try { const u = URL.createObjectURL(b), a = document.createElement("a"); a.href = u; a.download = GNAME + "-" + GF + ".png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); $("gmsg").textContent = "Saved as " + GNAME + "-" + GF + ".png"; }
     catch (e) { $("gmsg").textContent = "Downloading is blocked here. Right-click the image and choose Save Image."; }
   }, "image/png");
 });
@@ -589,7 +641,8 @@ $("gcp").addEventListener("click", async () => {
   catch (e) { $("gmsg").textContent = "Copying is not available in this browser. Use Download instead."; }
 });
 function statGfx(lg, p, x) {
-  openGfx("stat", {name: p.n, team: [p.t, p.pos].filter(Boolean).join(" · "), text: x[0].replace(" " + LG[lg].since, ""), sub: x[1]}, p.n + "-stat", lg);
+  openGfx("stat", {name: p.n, meta: [p.t, p.pos, LG[lg].name].filter(Boolean).join(" · "), text: x[0].replace(" " + LG[lg].since, ""),
+    context: x[1] || "", pill: "Regular season " + LG[lg].since + " · " + SRC[lg]}, p.n + "-stat", lg);
 }
 
 // ---------------- Stat War ----------------
@@ -650,12 +703,13 @@ $("wres").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.w != null) {
     const f = W_.r.findings[+b.dataset.w];
-    openGfx("stat", {name: W_.pa.n, team: "vs. " + W_.pb.n, text: f.text.replace(/\{A\}/g, W_.pa.n).replace(/\{B\}/g, W_.pb.n), sub: `${f.games[0]} games vs. ${f.games[1]} games`}, `${W_.pa.n}-over-${W_.pb.n}`, lg);
+    openGfx("duel", {title: f.title, sub: f.phrase, stat: f.stat, pill: f.min || ("Regular season " + LG[lg].since + " · " + SRC[lg]),
+      rows: [{name: W_.pa.n, val: f.a, games: f.games[0], win: true}, {name: W_.pb.n, val: f.b, games: f.games[1], win: false}]}, `${W_.pa.n}-over-${W_.pb.n}`, lg);
   } else if (b.id === "wcmp") {
-    openGfx("compare", {title: "Head to head", subtitle: `Key statistical categories · regular season ${LG[lg].since}`, a: A, b: B,
-      rows: W_.r.findings.slice(0, 6).map(f => ({label: `${f.stat} · ${f.label}`, a: f.a, b: f.b, win: 1}))}, `${W_.pa.n}-vs-${W_.pb.n}`, lg);
+    openGfx("compare", {title: "Head to head", sub: `Key statistical categories · regular season ${LG[lg].since}`, a: A, b: B, pill: SRC[lg],
+      rows: W_.r.findings.slice(0, 6).map(f => ({label: `${f.stat} · ${f.label}`, a: f.a, b: f.b}))}, `${W_.pa.n}-vs-${W_.pb.n}`, lg);
   } else if (b.id === "wcar") {
-    openGfx("compare", {title: "Career comparison", subtitle: `Regular season ${LG[lg].since}`, a: A, b: B, rows: StatWar.career(st().eng, W_.role, W_.a, W_.b)}, `${W_.pa.n}-vs-${W_.pb.n}-career`, lg);
+    openGfx("compare", {title: "Career comparison", sub: `Regular season ${LG[lg].since}`, a: A, b: B, pill: SRC[lg], rows: StatWar.career(st().eng, W_.role, W_.a, W_.b)}, `${W_.pa.n}-vs-${W_.pb.n}-career`, lg);
   }
 });
 
