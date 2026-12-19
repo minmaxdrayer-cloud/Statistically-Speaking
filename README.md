@@ -1,7 +1,12 @@
 # Statistically Speaking
 
-Oddly specific, cherry-picked MLB, NBA and NFL stats — the "only player since 19XX to…" kind — plus a
-builder that lists every player who cleared any bar you set.
+A deadpan record book of oddly specific MLB, NBA and NFL distinctions — the "only player since 19XX to…" kind.
+
+- **Player distinctions:** search a player for the narrow splits where he stands alone.
+- **Stat War:** pick a player to be proven better and one to be proven worse; every split of their records is reviewed and the supporting evidence presented.
+- **Query the record book:** define any split and threshold and list every qualifying player.
+- **Graphics:** broadcast-style PNGs of any stat, plus head-to-head and career comparison cards.
+- **Stat of the Day:** one completely useless stat, every day.
 
 The site lives in `site/` and is served by GitHub Pages. It updates itself:
 

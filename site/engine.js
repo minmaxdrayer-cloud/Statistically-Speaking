@@ -146,6 +146,33 @@
     return { role, total, hits, near };
   };
 
+
+  // ---- per-player game logs (for Stat War) ----
+  Engine.prototype.index = function (role) {
+    this._idx = this._idx || {};
+    if (this._idx[role]) return this._idx[role];
+    const c = this.data[role], n = c.n, np = this.players.length;
+    const start = new Int32Array(np + 1);
+    for (let i = 0; i < n; i++) start[c.pid[i] + 1]++;
+    for (let p = 0; p < np; p++) start[p + 1] += start[p];
+    const pos = start.slice(0, np), list = new Int32Array(n);
+    for (let i = 0; i < n; i++) list[pos[c.pid[i]]++] = i;
+    return (this._idx[role] = { start, list });
+  };
+  // one object per game for player p, in date order
+  Engine.prototype.rows = function (role, p) {
+    const { start, list } = this.index(role), R = ROLES[role], c = this.data[role], pl = this.players[p], out = [];
+    for (let k = start[p]; k < start[p + 1]; k++) {
+      const i = list[k], d = c.day[i] + R.off, y = R.season(Y[d], M[d]);
+      const r = { d, y, mo: R.month(M[d]), w: W[d], opp: c.opp[i], home: c.home[i],
+        slot: c.slotx && (c.slotx[i] & 16) ? (c.slotx[i] & 15) : 0, gs: c.GS ? c.GS[i] : 0,
+        sage: seasonAge(pl.b, y, R.ageRef), G: 1 };
+      for (const s of R.sum) r[s] = c[s][i];
+      out.push(r);
+    }
+    return out;
+  };
+
   Engine.stat = stat; Engine.dayStr = dayStr; Engine.ROLES = ROLES;
   root.Engine = Engine;
   if (typeof module !== "undefined") module.exports = Engine;

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Statistically Speaking</title>
-<meta name="claude:search" content="A sports stat machine for MLB, NBA and NFL that finds oddly specific, cherry-picked stats like the ones on broadcast graphics. Pick a league tab, type a player to see the narrow splits where he is the only one, or build a stat from filters and conditions to get every player who did it. Styled like a TV lower-third graphic, a fan-made StatMuse or Stathead split finder.">
+<meta name="claude:search" content="Statistically Speaking: a deadpan sports record book for MLB, NBA and NFL that surfaces oddly specific broadcast-style distinctions. Search a player for the narrow splits where he stands alone, run Stat War to assemble the case that one player is better than another, query any split, and export broadcast-style graphics. A daily useless stat of the day.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -54,11 +54,11 @@ button{cursor:pointer}
 .find{position:relative;display:flex;gap:8px;flex:1 1 380px;max-width:560px}
 .find input{flex:1;height:52px;border:0;border-radius:6px;padding:0 16px;background:#fff;color:#0c1a11;font-size:17px}
 .find button{height:52px;border:0;border-radius:6px;padding:0 18px;background:var(--gold);color:#0c1a11;font-weight:600;white-space:nowrap}
-#sug{position:absolute;top:56px;left:0;right:0;margin:0;padding:6px;list-style:none;background:#fff;color:#0c1a11;border-radius:6px;box-shadow:0 12px 30px rgba(0,0,0,.3);z-index:5}
-#sug:empty{display:none}
-#sug li button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:4px;min-height:44px}
-#sug li button:hover,#sug li button.on{background:#eef0ea}
-#sug small{color:#5b6b60}
+#sug,.sug{position:absolute;top:56px;left:0;right:0;margin:0;padding:6px;list-style:none;background:#fff;color:#0c1a11;border-radius:6px;box-shadow:0 12px 30px rgba(0,0,0,.3);z-index:5}
+#sug:empty,.sug:empty{display:none}
+#sug li button,.sug li button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:4px;min-height:44px}
+#sug li button:hover,#sug li button.on,.sug li button:hover,.sug li button.on{background:#eef0ea}
+#sug small,.sug small{color:#5b6b60}
 .stage{margin-top:34px}
 .lt{display:block;max-width:980px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.35))}
 .lt .bar{display:flex;align-items:stretch}
@@ -75,20 +75,39 @@ button{cursor:pointer}
     <div class="top">
       <div>
         <h1 id="htitle">MLB</h1>
-        <p id="hsub">Every regular-season game since 2000, searched for the narrow little splits where one guy stands alone.</p>
+        <p id="hsub">Every regular-season game since 2000, indexed for statistical distinction.</p>
       </div>
       <form class="find" id="findf" autocomplete="off">
         <input id="q" type="search" placeholder="Type a player…" aria-label="Player name">
-        <button type="button" id="rand">Surprise me</button>
+        <button type="button" id="rand">Random player</button>
         <ul id="sug" role="listbox"></ul>
       </form>
     </div>
     <div class="stage" id="stage" aria-live="polite">
-      <div class="lt"><div class="bar"><span class="tag">LOADING</span><span class="who">One sec</span></div><div class="main">Warming up the stat machine…</div><div class="sub"></div></div>
+      <div class="lt"><div class="bar"><span class="tag">LOADING</span><span class="who">Please wait</span></div><div class="main">Loading the database…</div><div class="sub"></div></div>
     </div>
     <div class="hint" id="hint"></div>
   </div>
 </header>
+
+<style>
+.sotd{background:var(--deep);color:#fff;border-top:4px solid var(--gold)}
+.sotd .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 24px;align-items:center;padding-top:18px;padding-bottom:18px}
+.sotd .sk{font:700 15px Oswald,sans-serif;letter-spacing:1px;background:var(--gold);color:#0c1a11;padding:6px 12px;display:inline-block}
+.sotd .sl{display:flex;flex-direction:column;gap:6px;font-size:13px;color:rgba(255,255,255,.7)}
+.sotd p{margin:0;font:500 clamp(18px,2.2vw,24px)/1.3 Oswald,sans-serif}
+.sotd p b{color:var(--gold);font-weight:700}
+.sotd .sb{grid-column:2;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:rgba(255,255,255,.75)}
+.sotd button,.gb{border:1px solid rgba(255,255,255,.5);background:none;color:#fff;border-radius:4px;padding:8px 12px;min-height:40px;font-weight:600;font-size:14px}
+@media(max-width:700px){.sotd .wrap{grid-template-columns:minmax(0,1fr)}.sotd .sb{grid-column:1}}
+</style>
+<section class="sotd" id="sotd" hidden aria-label="Stat of the day">
+  <div class="wrap">
+    <div class="sl"><span class="sk">STAT OF THE DAY</span><span id="sdate"></span></div>
+    <p id="stxt"></p>
+    <div class="sb"><span id="ssub"></span><button id="sgo">See the list</button><button id="sg">Graphic</button></div>
+  </div>
+</section>
 
 <style>
 .pl{padding-top:36px;padding-bottom:20px}
@@ -109,10 +128,48 @@ button{cursor:pointer}
 <section class="pl wrap" id="player">
   <div class="phead"><h2 id="pname">—</h2><span class="meta" id="pmeta"></span></div>
   <div class="tabs" role="group" aria-label="Which stats">
-    <button id="tgood" aria-pressed="true">Look how great</button>
-    <button id="tbad" aria-pressed="false">Yikes</button>
+    <button id="tgood" aria-pressed="true">Distinctions</button>
+    <button id="tbad" aria-pressed="false">Cautionary notes</button>
   </div>
   <div class="list" id="plist"></div>
+</section>
+
+<style>
+.war{padding:36px 0 40px}
+.war h2{font-size:clamp(30px,4.5vw,44px)}
+.war .lede{color:var(--mute);margin:6px 0 20px;max-width:72ch}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;align-items:end}
+.wgrid label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mute);position:relative}
+.wgrid input,.wgrid select{height:48px;border:1px solid var(--line);background:var(--card);border-radius:4px;padding:0 12px;color:var(--ink)}
+.wgrid .sug{top:74px}
+#wgo{height:48px;border:0;border-radius:6px;padding:0 22px;background:var(--band);color:#fff;font-weight:600}
+.wres{margin-top:26px}
+.wres h3{font-size:clamp(26px,3.5vw,34px);font-weight:700}
+.verdict{font-size:18px;max-width:75ch;margin:10px 0 16px}
+.verdict b{font-weight:700}
+.finds{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.finds li{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:4px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;align-items:start}
+.finds .n{font:700 22px Oswald,sans-serif;color:var(--mute);min-width:1.6em}
+.finds .t{font-size:17px;line-height:1.45}
+.finds .t b{font-weight:700}
+.finds .k{grid-column:2;font-size:13px;color:var(--mute)}
+.finds button,.wbtns button,.card .gbtn{border:1px solid var(--line);background:none;color:var(--ink);border-radius:4px;padding:8px 12px;min-height:40px;font-weight:600;font-size:14px}
+.wbtns{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.wbtns button{background:var(--band);color:#fff;border:0}
+@media(max-width:600px){.finds li{grid-template-columns:minmax(0,1fr)}.finds .n,.finds .k{grid-column:1}}
+</style>
+<section class="war" id="war">
+  <div class="wrap">
+    <h2>Stat War</h2>
+    <p class="lede">Select two players. Every available split of their regular-season records is reviewed, and the findings establishing the first player as the superior player are presented below.</p>
+    <form class="wgrid" id="wform" autocomplete="off">
+      <label id="wrolew">Position<select id="wrole"></select></label>
+      <label>Player to be proven better<input id="wa" type="search" placeholder="Search players…"><ul class="sug" id="wsa"></ul></label>
+      <label>Player to be proven worse<input id="wb" type="search" placeholder="Search players…"><ul class="sug" id="wsb"></ul></label>
+      <button id="wgo" type="submit">Present the evidence</button>
+    </form>
+    <div class="wres" id="wres"></div>
+  </div>
 </section>
 
 <style>
@@ -146,8 +203,8 @@ td button{background:none;border:0;padding:4px 0;color:inherit;text-decoration:u
 </style>
 <section class="bld" id="builder">
   <div class="wrap">
-    <h2>Flip it: build a stat, get the list</h2>
-    <p class="lede">Pick the split, set the bar, and see every player who cleared it. The “see the list” buttons above load their stat here.</p>
+    <h2>Query the record book</h2>
+    <p class="lede">Define a split and a threshold. Every qualifying player is listed, along with the closest performances. “See the list” on any distinction loads its query here.</p>
     <div class="grid">
       <label id="rolew">Players<select id="role"></select></label>
       <label>Counting<select id="win">
@@ -173,7 +230,7 @@ td button{background:none;border:0;padding:4px 0;color:inherit;text-decoration:u
       <div class="crow"><label>And<select id="c2s"></select></label><label>Is<select id="c2o"><option>≥</option><option>≤</option></select></label><label>Value<input id="c2v" type="text" inputmode="decimal"></label></div>
       <div class="crow"><label>And<select id="c3s"></select></label><label>Is<select id="c3o"><option>≥</option><option>≤</option></select></label><label>Value<input id="c3v" type="text" inputmode="decimal"></label></div>
     </div>
-    <div class="go"><button id="run">Find every player</button><div class="prog" id="prog"><i></i></div><span id="status">Loading game logs…</span></div>
+    <div class="go"><button id="run">Run query</button><div class="prog" id="prog"><i></i></div><span id="status">Loading game logs…</span></div>
     <div class="res" id="res"></div>
   </div>
 </section>
@@ -185,15 +242,31 @@ td button{background:none;border:0;padding:4px 0;color:inherit;text-decoration:u
 .about p{margin:0 0 10px;max-width:70ch}
 </style>
 <footer class="about wrap">
-  <h3>How the cherry-picking works</h3>
+  <h3>Methodology</h3>
   <div class="cols">
-    <p>Every player-game is sliced into a few hundred thousand splits: first N career games against each team, single seasons by month, opponent, weekday or role, age cutoffs, single games, and so on. For each split and pair of stats, a player makes the list when nobody else matched or beat him on both numbers. That is exactly the move behind “the only player since 1954 to…” graphics.</p>
+    <p>Every player-game is sliced into a few hundred thousand splits: first N career games against each team, single seasons by month, opponent, weekday or role, age cutoffs, single games, and so on. For each split and pair of stats, a player makes the list when nobody else matched or beat him on both numbers. This is the standard methodology behind broadcast distinctions such as “the only player since 1954 to…”. Stat War applies the same method to two players, reviewing every split of their records and reporting those in which the selected player leads.</p>
     <p id="lgnote"></p>
   </div>
   <p id="credits"></p>
 </footer>
 
+<style>
+.gfx{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:60;display:grid;place-items:center;padding:16px}
+.gfx[hidden]{display:none}
+.gbox{width:min(1100px,100%);display:grid;gap:12px}
+.gbox canvas{width:100%;height:auto;display:block;border-radius:4px;background:#222}
+.gbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:#fff;font-size:14px}
+.gbar button{border:0;border-radius:4px;padding:10px 16px;min-height:44px;font-weight:600;background:var(--gold);color:#0c1a11}
+.gbar #gx{background:#fff}
+</style>
+<div class="gfx" id="gfx" hidden role="dialog" aria-modal="true" aria-label="Graphic preview">
+  <div class="gbox"><canvas id="gcv" width="1600" height="900"></canvas>
+  <div class="gbar"><button id="gdl">Download PNG</button><button id="gcp">Copy image</button><button id="gx">Close</button><span id="gmsg"></span></div></div>
+</div>
+
 <script src="engine.js"></script>
+<script src="war.js"></script>
+<script src="gfx.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -206,33 +279,33 @@ const DOWN = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sun
 const LG = {
   mlb: {
     name: "MLB", since: "since 2000", tag: "SINCE 2000",
-    sub: "Every regular-season game since 2000{thru}, searched for the narrow little splits where one guy stands alone.",
+    sub: "Every regular-season game since 2000{thru}, indexed for statistical distinction.",
     meta: ["players.txt", 689364], data: {B: ["bat.txt", 7471060], P: ["pit.txt", 3377252]},
     roles: [["B", "Hitters"], ["P", "Pitchers"]], seasons: [2000, 2026], sl: y => String(y),
     months: [[4,"March/April"],[5,"May"],[6,"June"],[7,"July"],[8,"August"],[9,"September"],[10,"October"]],
     slot: {B: ["Batting order", [[1,"Leadoff"],[2,"2nd"],[3,"3rd"],[4,"Cleanup"],[5,"5th"],[6,"6th"],[7,"7th"],[8,"8th"],[9,"9th"]]]},
-    age: true, star: "Aaron Judge",
+    age: true, star: "Aaron Judge", war: {B: ["Jeff Francoeur", "Albert Pujols"], P: ["Barry Zito", "Clayton Kershaw"]},
     start: {role: "B", window: "first", N: 11, opp: "BAL", conds: [["H", ">=", 17], ["RBI", ">=", 13]]},
     note: "Regular-season games since 2000; MLB refreshes once a year, when Retrosheet releases the finished season. “First N career games” and “before turning X” stats only compare players who debuted in 2000 or later, so careers aren't cut off partway. Teams are counted by franchise (Expos with the Nationals, Florida with Miami, Oakland with the Athletics).",
   },
   nba: {
     name: "NBA", since: "since 2001-02", tag: "SINCE 2001-02",
-    sub: "Every regular-season game since 2001-02{thru}, searched for the splits where one guy stands alone.",
+    sub: "Every regular-season game since 2001-02{thru}, indexed for statistical distinction.",
     meta: ["nba_players.txt", 460000], data: {N: ["nba.txt", 6041000]},
     roles: [["N", "Players"]], seasons: [2002, 2027], sl: y => `${y - 1}-${String(y).slice(2)}`,
     months: [[10,"October"],[11,"November"],[12,"December"],[1,"January"],[2,"February"],[3,"March"],[4,"April"],[7,"July (2020)"],[8,"August (2020)"]],
     slot: {N: ["Role", [[1,"Starter"],[2,"Off the bench"]]]},
-    age: false, star: "Stephen Curry",
+    age: false, star: "Stephen Curry", war: {N: ["Alex Caruso", "LeBron James"]},
     start: {role: "N", window: "game", conds: [["PTS", ">=", 50], ["AST", ">=", 10]]},
     note: "Regular-season games from 2001-02 through the current season, refreshed nightly; All-Star Games and NBA Cup championship games (which don't count in the standings) are left out. ESPN's records miss a handful of early-season games (about a dozen in 2005-06), so a few totals from those years run slightly low. “First N career games” stats only compare players who first appeared in 2002-03 or later. Teams count by franchise (Sonics with the Thunder, New Jersey with Brooklyn, the 2001-02 Charlotte Hornets with the Pelicans, the Bobcats with today's Hornets).",
   },
   nfl: {
     name: "NFL", since: "since 1999", tag: "SINCE 1999",
-    sub: "Every regular-season game since 1999{thru}, searched for the splits where one guy stands alone.",
+    sub: "Every regular-season game since 1999{thru}, indexed for statistical distinction.",
     meta: ["nfl_players.txt", 690000], data: {F: ["nfl.txt", 2409000]},
     roles: [["F", "Players"]], seasons: [1999, 2026], sl: y => String(y),
     months: [[9,"September"],[10,"October"],[11,"November"],[12,"December"],[1,"January"]],
-    slot: {}, age: true, star: "Patrick Mahomes",
+    slot: {}, age: true, star: "Patrick Mahomes", war: {F: ["Daniel Jones", "Tom Brady"]},
     start: {role: "F", window: "game", conds: [["RYD", ">=", 200], ["RTD", ">=", 3]]},
     note: "Regular-season games from 1999 through the latest week, refreshed nightly. A “game” is one where the player recorded a stat, so linemen and quiet backups have fewer games than they played. “First N career games” and “before turning X” stats only compare players who entered the league in 1999 or later. Teams count by franchise (Oakland with Las Vegas, San Diego with the Chargers, St. Louis with the Rams).",
   },
@@ -289,7 +362,8 @@ async function load(name, total, onp) {
   if (bytes[0] === 0x48 && bytes[1] === 0x34) { const bin = atob(new TextDecoder().decode(bytes)); bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); }
   return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
 }
-async function ensure(lg) {
+async function ensure(lg) { const s = await ensureMeta(lg); startEng(lg); return s; }
+async function ensureMeta(lg) {
   const cfg = LG[lg];
   if (!S[lg]) S[lg] = {meta: null, eng: null, cur: -1, order: [], nick: {}};
   const s = S[lg];
@@ -303,6 +377,10 @@ async function ensure(lg) {
     s.meta = m; return m;
   })();
   await s.metaP;
+  return s;
+}
+function startEng(lg) {
+  const cfg = LG[lg], s = S[lg];
   if (!s.engP) s.engP = (async () => {
     const roles = Object.keys(cfg.data), prog = {}; let tot = 0; roles.forEach(r => (tot += cfg.data[r][1]));
     const bar = () => { if (L !== lg) return; let x = 0; roles.forEach(r => (x += (prog[r] || 0) * cfg.data[r][1])); const pc = Math.round(100 * x / tot);
@@ -310,14 +388,13 @@ async function ensure(lg) {
     const bufs = {}; await Promise.all(roles.map(async r => { bufs[r] = await load(cfg.data[r][0], cfg.data[r][1], x => { prog[r] = x; bar(); }); }));
     s.eng = new Engine(bufs, s.meta); return s.eng;
   })();
-  return s;
 }
 
 // ---------------- player card ----------------
 function stripSince(t) { return t.replace(" " + LG[L].since, ""); }
 function ltHTML(p, s) {
   const i = st().meta.players.indexOf(p);
-  return `<div class="lt"><div class="bar"><span class="tag">${LG[L].tag}${s[2] ? " · OOF" : ""}</span><span class="who">${esc(p.n)}</span></div><div class="main">${esc(stripSince(s[0]))}</div><div class="sub">${s[1] ? `<span>${esc(s[1])}</span>` : ""}<button data-q="${i}:${p.s.indexOf(s)}">See the list</button></div></div>`;
+  return `<div class="lt"><div class="bar"><span class="tag">${LG[L].tag}</span><span class="who">${esc(p.n)}</span></div><div class="main">${esc(stripSince(s[0]))}</div><div class="sub">${s[1] ? `<span>${esc(s[1])}</span>` : ""}<button data-q="${i}:${p.s.indexOf(s)}">See the list</button><button data-g="${i}:${p.s.indexOf(s)}">Graphic</button></div></div>`;
 }
 function metaLine(p) {
   const cfg = LG[L], yrs = p.y[0] === p.y[1] ? cfg.sl(p.y[0]) : `${cfg.sl(p.y[0])} to ${cfg.sl(p.y[1])}`;
@@ -329,16 +406,16 @@ function showPlayer(i) {
   $("pname").textContent = p.n; $("pmeta").textContent = metaLine(p);
   const good = p.s.filter(x => !x[2]), bad = p.s.filter(x => x[2]), top = good[0] || bad[0];
   $("stage").innerHTML = top ? ltHTML(p, top) :
-    `<div class="lt"><div class="bar"><span class="tag">${LG[L].tag}</span><span class="who">${esc(p.n)}</span></div><div class="main">No one-of-a-kind splits turned up for this player. Try the builder below.</div><div class="sub"></div></div>`;
-  $("hint").innerHTML = good.length + bad.length ? `${good.length} brag-worthy stats and ${bad.length} rough ones for ${esc(p.n)}.${good.length > 1 ? `<button id="next">Next stat →</button>` : ""}` : "";
+    `<div class="lt"><div class="bar"><span class="tag">${LG[L].tag}</span><span class="who">${esc(p.n)}</span></div><div class="main">No standalone distinctions are on file for this player. Use the query tool below.</div><div class="sub"></div></div>`;
+  $("hint").innerHTML = good.length + bad.length ? `${good.length} ${good.length === 1 ? "distinction" : "distinctions"} and ${bad.length} ${bad.length === 1 ? "cautionary note" : "cautionary notes"} on file for ${esc(p.n)}.${good.length > 1 ? `<button id="next">Next distinction →</button>` : ""}` : "";
   renderList(); snap();
 }
 function renderList() {
   const s = st(), p = s.meta.players[s.cur]; if (!p) return;
   const Lst = p.s.filter(x => !!x[2] === SHOWBAD);
   $("tgood").setAttribute("aria-pressed", !SHOWBAD); $("tbad").setAttribute("aria-pressed", SHOWBAD);
-  $("plist").innerHTML = Lst.length ? Lst.map(x => `<div class="card${x[2] ? " bad" : ""}"><div class="cond">${esc(x[0])}</div><div class="foot"><span>${esc(x[1] || "")}</span><button data-q="${s.cur}:${p.s.indexOf(x)}">See the list</button></div></div>`).join("")
-    : `<p class="empty">${SHOWBAD ? "Nothing embarrassing enough to stand alone. Lucky guy." : "No standalone brag stats for this player."}</p>`;
+  $("plist").innerHTML = Lst.length ? Lst.map(x => `<div class="card${x[2] ? " bad" : ""}"><div class="cond">${esc(x[0])}</div><div class="foot"><span>${esc(x[1] || "")}</span><span><button class="gbtn" data-g="${s.cur}:${p.s.indexOf(x)}">Graphic</button> <button data-q="${s.cur}:${p.s.indexOf(x)}">See the list</button></span></div></div>`).join("")
+    : `<p class="empty">${SHOWBAD ? "No cautionary notes on file." : "No distinctions on file."}</p>`;
 }
 
 // ---------------- search ----------------
@@ -358,6 +435,8 @@ document.addEventListener("click", e => {
   if (!e.target.closest("#findf")) $("sug").innerHTML = "";
   const b = e.target.closest("[data-q]");
   if (b) { const [i, k] = b.dataset.q.split(":").map(Number); loadSpec(st().meta.players[i].s[k][3]); runQ(); $("builder").scrollIntoView({behavior: "smooth", block: "start"}); }
+  const g = e.target.closest("[data-g]");
+  if (g) { const [i, k] = g.dataset.g.split(":").map(Number); const p = st().meta.players[i]; statGfx(L, p, p.s[k]); }
   if (e.target.id === "next") { const s = st(), p = s.meta.players[s.cur], g = p.s.filter(x => !x[2]); if (g.length) { ROT = (ROT + 1) % g.length; $("stage").innerHTML = ltHTML(p, g[ROT]); } }
 });
 $("tgood").addEventListener("click", () => { SHOWBAD = false; renderList(); });
@@ -466,14 +545,14 @@ function table(sp, rows) {
 let PENDING = false;
 function runQ() {
   const s = st();
-  if (!s?.eng) { $("status").textContent = "Still loading game logs — it'll run as soon as they're in."; PENDING = true; return; }
+  if (!s?.eng) { $("status").textContent = "The game logs are still loading. The query will run when they are ready."; PENDING = true; return; }
   PENDING = false;
   const sp = readSpec(), t0 = performance.now(), r = s.eng.run(sp), ms = Math.round(performance.now() - t0);
   const n = r.hits.length, shown = r.hits.slice(0, 150);
   const unit = sp.window === "game" ? "games" : sp.window === "season" || sp.perseason ? "seasons" : "players";
   let h = `<h3>${esc(describe(sp))}</h3><p class="count"><b>${n.toLocaleString()}</b> ${n === 1 ? unit.replace(/s$/, "") : unit} out of ${r.total.toLocaleString()} checked${n > 150 ? " · showing the top 150" : ""}</p>`;
-  h += n ? table(sp, shown) : `<p class="empty">Nobody. Loosen a condition, or check the closest misses below.</p>`;
-  if (n <= 5 && r.near.length) h += `<div class="near"><h4>Closest misses</h4>${table(sp, r.near)}</div>`;
+  h += n ? table(sp, shown) : `<p class="empty">No player meets these criteria. The closest performances are listed below.</p>`;
+  if (n <= 5 && r.near.length) h += `<div class="near"><h4>Closest performances</h4>${table(sp, r.near)}</div>`;
   $("res").innerHTML = h; $("status").textContent = `Searched in ${ms} ms`; $("prog").style.display = "none";
   LASTROWS = shown.map((x, k) => ({"#": k + 1, Player: s.meta.players[x.p].n, When: when(sp, x)}));
   snap();
@@ -481,6 +560,127 @@ function runQ() {
 $("run").addEventListener("click", runQ);
 $("res").addEventListener("click", e => { const b = e.target.closest("[data-p2]"); if (b) { pick(+b.dataset.p2); window.scrollTo({top: 0, behavior: "smooth"}); } });
 addEventListener("claude:export", e => e.detail.setRows("#res table", LASTROWS));
+
+
+// ---------------- graphics ----------------
+const COLORS = {mlb: ["#0e4a2a", "#071f12"], nba: ["#8f3510", "#2b1206"], nfl: ["#3b2a1d", "#160e08"]};
+const FOOT = {mlb: "Regular season, 2000 to present. Source: Retrosheet (retrosheet.org).",
+  nba: "Regular season, 2001-02 to present. Source: ESPN box scores via sportsdataverse.",
+  nfl: "Regular season, 1999 to present. Source: nflverse."};
+let GNAME = "graphic";
+async function openGfx(kind, data, name, lg) {
+  lg = lg || L; GNAME = String(name).replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "graphic";
+  $("gmsg").textContent = ""; $("gfx").hidden = false;
+  await Gfx[kind]($("gcv"), {band: COLORS[lg][0], deep: COLORS[lg][1], league: LG[lg].name, since: LG[lg].since, footer: FOOT[lg]}, data);
+  $("gdl").focus();
+}
+const closeGfx = () => { $("gfx").hidden = true; };
+$("gx").addEventListener("click", closeGfx);
+$("gfx").addEventListener("click", e => { if (e.target.id === "gfx") closeGfx(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("gfx").hidden) closeGfx(); });
+$("gdl").addEventListener("click", () => {
+  $("gcv").toBlob(b => {
+    try { const u = URL.createObjectURL(b), a = document.createElement("a"); a.href = u; a.download = GNAME + ".png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); $("gmsg").textContent = "Saved as " + GNAME + ".png"; }
+    catch (e) { $("gmsg").textContent = "Downloading is blocked here. Right-click the image and choose Save Image."; }
+  }, "image/png");
+});
+$("gcp").addEventListener("click", async () => {
+  try { const blob = await new Promise(r => $("gcv").toBlob(r, "image/png")); await navigator.clipboard.write([new ClipboardItem({"image/png": blob})]); $("gmsg").textContent = "Copied to clipboard."; }
+  catch (e) { $("gmsg").textContent = "Copying is not available in this browser. Use Download instead."; }
+});
+function statGfx(lg, p, x) {
+  openGfx("stat", {name: p.n, team: [p.t, p.pos].filter(Boolean).join(" · "), text: x[0].replace(" " + LG[lg].since, ""), sub: x[1]}, p.n + "-stat", lg);
+}
+
+// ---------------- Stat War ----------------
+const MONTHS = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const WSEL = {a: -1, b: -1};
+let LASTWAR = null, WARPENDING = false;
+function sugHTML(s, q, role) {
+  q = q.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (q.length < 2) return "";
+  const out = [];
+  for (const i of s.order) { const p = s.meta.players[i]; if (p.k.includes(q) && hasRole(p, role)) { out.push(i); if (out.length >= 8) break; } }
+  return out.map((i, k) => { const p = s.meta.players[i]; return `<li><button type="button" data-p="${i}" class="${k ? "" : "on"}"><span>${esc(p.n)}</span><small>${esc([p.t, p.pos].filter(Boolean).join(" "))} · ${esc(LG[L].sl(p.y[0]))}–${esc(LG[L].sl(p.y[1]))}</small></button></li>`; }).join("");
+}
+function hasRole(p, role) { if (L !== "mlb" || !role) return true; return role === "B" ? p.pa > 0 : p.ip > 0; }
+function warRole() { return LG[L].roles.length > 1 ? $("wrole").value : LG[L].roles[0][0]; }
+function attachSug(inp, ul, side) {
+  inp.addEventListener("input", () => { WSEL[side] = -1; ul.innerHTML = st()?.meta ? sugHTML(st(), inp.value, warRole()) : ""; });
+  ul.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { setWar(side, +b.dataset.p); ul.innerHTML = ""; } });
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") { const b = ul.querySelector("button"); if (b) { e.preventDefault(); setWar(side, +b.dataset.p); ul.innerHTML = ""; } } });
+}
+attachSug($("wa"), $("wsa"), "a"); attachSug($("wb"), $("wsb"), "b");
+document.addEventListener("click", e => { if (!e.target.closest(".wgrid label")) { $("wsa").innerHTML = ""; $("wsb").innerHTML = ""; } });
+function setWar(side, i) { WSEL[side] = i; $("w" + side).value = i >= 0 ? st().meta.players[i].n : ""; }
+function findPlayer(name, role) { const s = st(); for (const i of s.order) { const p = s.meta.players[i]; if (p.n === name && hasRole(p, role)) return i; } return -1; }
+function warDefaults() {
+  const role = warRole(), d = (LG[L].war || {})[role]; if (!d) return;
+  setWar("a", findPlayer(d[0], role)); setWar("b", findPlayer(d[1], role));
+}
+$("wrole").addEventListener("change", () => { warDefaults(); $("wres").innerHTML = ""; });
+$("wform").addEventListener("submit", e => { e.preventDefault(); runWar(); });
+function runWar() {
+  const s = st(), cfg = LG[L];
+  if (!s?.eng) { $("wres").innerHTML = `<p class="empty">The game logs are still loading. The analysis will run when they are ready.</p>`; WARPENDING = true; return; }
+  WARPENDING = false;
+  for (const side of ["a", "b"]) if (WSEL[side] < 0) { const v = $("w" + side).value.trim(); if (v) { const h = sugHTML(s, v, warRole()).match(/data-p="(\d+)"/); if (h) setWar(side, +h[1]); } }
+  const a = WSEL.a, b = WSEL.b, role = warRole();
+  if (a < 0 || b < 0) { $("wres").innerHTML = `<p class="empty">Select both players to proceed.</p>`; return; }
+  if (a === b) { $("wres").innerHTML = `<p class="empty">A player cannot be compared with himself. Select two different players.</p>`; return; }
+  const pa = s.meta.players[a], pb = s.meta.players[b];
+  const ctx = {since: cfg.since, sl: cfg.sl, team: i => s.nick[s.meta.teams[i][0]],
+    month: m => (L === "mlb" && m === 4 ? "March/April" : MONTHS[m]), firstNok: pa.d >= 2000 && pb.d >= 2000, minG: L === "nfl" ? 1 : 2};
+  const r = StatWar.war(s.eng, role, a, b, ctx);
+  const posName = L === "mlb" ? (role === "B" ? "batting" : "pitching") : "";
+  if (r.none) { $("wres").innerHTML = `<p class="empty">No ${posName} record is on file for ${esc(r.none === "a" ? pa.n : pb.n)}.</p>`; return; }
+  const name = t => t.replace(/\{A\}/g, `<b>${esc(pa.n)}</b>`).replace(/\{B\}/g, esc(pb.n));
+  LASTWAR = {lg: L, role, a, b, r, pa, pb};
+  let h = `<h3>The case for ${esc(pa.n)} over ${esc(pb.n)}</h3>`;
+  if (!r.findings.length) { $("wres").innerHTML = h + `<p class="verdict">No supporting evidence was located in the available record.</p>`; return; }
+  h += `<p class="verdict">A review of both players' regular-season records ${esc(cfg.since)} identified <b>${r.wins.toLocaleString()}</b> statistical categories in which ${esc(pa.n)} outperformed ${esc(pb.n)}. The most significant findings are presented below.</p>`;
+  h += `<div class="wbtns"><button id="wcmp">Comparison graphic: key findings</button><button id="wcar">Comparison graphic: career totals</button></div>`;
+  h += `<ol class="finds">${r.findings.map((f, k) => `<li><span class="n">${k + 1}</span><span class="t">${name(esc(f.text).replace(/\{A\}/g, "{A}"))}</span><button data-w="${k}">Graphic</button><span class="k">${esc(f.stat)} · ${esc(f.label)} · ${f.games[0]} games vs. ${f.games[1]} games</span></li>`).join("")}</ol>`;
+  $("wres").innerHTML = h;
+}
+const plateSub = p => [p.t, p.pos].filter(Boolean).join(" · ");
+$("wres").addEventListener("click", e => {
+  const W_ = LASTWAR; if (!W_) return;
+  const lg = W_.lg, A = {name: W_.pa.n, sub: plateSub(W_.pa)}, B = {name: W_.pb.n, sub: plateSub(W_.pb)};
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.w != null) {
+    const f = W_.r.findings[+b.dataset.w];
+    openGfx("stat", {name: W_.pa.n, team: "vs. " + W_.pb.n, text: f.text.replace(/\{A\}/g, W_.pa.n).replace(/\{B\}/g, W_.pb.n), sub: `${f.games[0]} games vs. ${f.games[1]} games`}, `${W_.pa.n}-over-${W_.pb.n}`, lg);
+  } else if (b.id === "wcmp") {
+    openGfx("compare", {title: "Head to head", subtitle: `Key statistical categories · regular season ${LG[lg].since}`, a: A, b: B,
+      rows: W_.r.findings.slice(0, 6).map(f => ({label: `${f.stat} · ${f.label}`, a: f.a, b: f.b, win: 1}))}, `${W_.pa.n}-vs-${W_.pb.n}`, lg);
+  } else if (b.id === "wcar") {
+    openGfx("compare", {title: "Career comparison", subtitle: `Regular season ${LG[lg].since}`, a: A, b: B, rows: StatWar.career(st().eng, W_.role, W_.a, W_.b)}, `${W_.pa.n}-vs-${W_.pb.n}-career`, lg);
+  }
+});
+
+// ---------------- Stat of the day ----------------
+const hash = str => { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const useless = sp => (sp.dow != null && sp.dow !== "") || !!sp.month || +sp.slot === 2 || (sp.window === "first" && !!sp.opp) || (sp.home != null && sp.home !== "");
+let SOTD = null, PEND = null;
+async function statOfDay() {
+  const t = new Date(), key = `${t.getFullYear()}-${t.getMonth() + 1}-${t.getDate()}`, lg = ["mlb", "nba", "nfl"][hash(key) % 3];
+  const s = await ensureMeta(lg), pool = [];
+  s.meta.players.forEach((p, i) => p.s.forEach((x, k) => { if (useless(x[3])) pool.push([i, k]); }));
+  if (!pool.length) return;
+  const [i, k] = pool[hash(key + "|sotd") % pool.length], p = s.meta.players[i], x = p.s[k];
+  SOTD = {lg, i, k, p, x};
+  $("sdate").textContent = t.toLocaleDateString(undefined, {weekday: "long", month: "long", day: "numeric", year: "numeric"});
+  $("stxt").innerHTML = `<b>${esc(p.n)}</b> (${esc(LG[lg].name)}): ${esc(x[0])}.`;
+  $("ssub").textContent = x[1] || "";
+  $("sotd").hidden = false;
+}
+$("sg").addEventListener("click", () => SOTD && statGfx(SOTD.lg, SOTD.p, SOTD.x));
+$("sgo").addEventListener("click", () => {
+  if (!SOTD) return;
+  if (SOTD.lg !== L) { PEND = SOTD.x[3]; location.hash = SOTD.lg; return; }
+  loadSpec(SOTD.x[3]); runQ(); $("builder").scrollIntoView({behavior: "smooth", block: "start"});
+});
 
 // ---------------- leagues ----------------
 function snap() { try { window.claude?.hot?.snapshot?.(() => ({lg: L, cur: st()?.cur, spec: st()?.eng ? readSpec() : null})); } catch (e) {} }
@@ -491,8 +691,9 @@ async function go(lg, saved) {
   document.querySelectorAll(".lgs a").forEach(a => a.setAttribute("aria-current", a.dataset.lg === lg ? "page" : "false"));
   $("htitle").textContent = cfg.name; $("hsub").textContent = cfg.sub.replace("{thru}", "");
   $("q").value = ""; $("sug").innerHTML = ""; $("res").innerHTML = ""; SHOWBAD = false;
+  $("wres").innerHTML = ""; LASTWAR = null; WSEL.a = WSEL.b = -1; $("wa").value = ""; $("wb").value = "";
   $("lgnote").textContent = cfg.note;
-  $("stage").innerHTML = `<div class="lt"><div class="bar"><span class="tag">${cfg.tag}</span><span class="who">Loading</span></div><div class="main">Warming up the ${cfg.name} stat machine…</div><div class="sub"></div></div>`;
+  $("stage").innerHTML = `<div class="lt"><div class="bar"><span class="tag">${cfg.tag}</span><span class="who">Please wait</span></div><div class="main">Loading the ${cfg.name} database…</div><div class="sub"></div></div>`;
   $("hint").innerHTML = ""; $("pname").textContent = "—"; $("pmeta").textContent = ""; $("plist").innerHTML = "";
   $("status").textContent = `Loading ${cfg.name} game logs…`; $("prog").style.display = ""; $("prog").firstChild.style.width = "0";
   let s;
@@ -500,14 +701,20 @@ async function go(lg, saved) {
   if (L !== lg) return;
   if (s.meta.last) { const [y, m, d] = s.meta.last.split("-").map(Number); $("hsub").textContent = cfg.sub.replace("{thru}", `, through ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m - 1]} ${d}, ${y}`); }
   setupBuilder();
+  $("wrole").innerHTML = opts(cfg.roles); $("wrolew").style.display = cfg.roles.length > 1 ? "" : "none";
+  $("wres").innerHTML = ""; $("wsa").innerHTML = ""; $("wsb").innerHTML = ""; LASTWAR = null; warDefaults();
   const cur = saved && saved.lg === lg && saved.cur >= 0 ? saved.cur : s.cur >= 0 ? s.cur : s.meta.players.findIndex(p => p.n === cfg.star);
   showPlayer(cur >= 0 ? cur : s.order[0]);
-  loadSpec(saved && saved.lg === lg && saved.spec ? saved.spec : cfg.start);
+  const pend = PEND; PEND = null;
+  loadSpec(pend || (saved && saved.lg === lg && saved.spec ? saved.spec : cfg.start));
   try { await s.engP; } catch (err) { if (L === lg) $("status").textContent = "Couldn't load game logs: " + err.message; return; }
-  if (L === lg) runQ();
+  if (L !== lg) return;
+  runQ(); runWar();
+  if (pend) $("builder").scrollIntoView({behavior: "smooth", block: "start"});
 }
 addEventListener("hashchange", () => go(location.hash.slice(1)));
 $("credits").innerHTML = "MLB: The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at <a href=\"https://www.retrosheet.org\">www.retrosheet.org</a>. Play-by-play processed with the Chadwick tools; player register from Chadwick Baseball Bureau. NBA: ESPN box scores via the sportsdataverse / hoopR data releases. NFL: weekly player stats, schedules and player data from nflverse.";
+statOfDay().catch(() => {});
 const start = d => go((d && d.lg) || location.hash.slice(1) || "mlb", d);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? null);
 }
