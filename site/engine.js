@@ -1,0 +1,152 @@
+// Query engine: aggregates game rows by a spec and tests stat conditions.
+// One engine per league; roles: B (MLB hitters), P (MLB pitchers), N (NBA), F (NFL).
+// Works in the browser and in Node (for testing against the Python generators).
+(function (root) {
+  const ROLES = {
+    B: { off: 400, i16: [], u8: ["opp", "home", "slotx", "PA", "AB", "R", "H", "D2", "D3", "HR", "RBI", "BB", "SO", "SB", "HBP", "SF"],
+         season: (y, m) => y, month: m => Math.max(4, m), ageRef: [6, 30] },
+    P: { off: 400, i16: [], u8: ["opp", "home", "GS", "W", "L", "SV", "OUT", "TBF", "H", "R", "ER", "HR", "BB", "SO", "HBP"],
+         season: (y, m) => y, month: m => Math.max(4, m), ageRef: [6, 30] },
+    N: { off: 0, i16: [], u8: ["opp", "home", "slotx", "MIN", "PTS", "REB", "OREB", "AST", "STL", "BLK", "TOV", "PF", "FGM", "FGA", "3PM", "3PA", "FTM", "FTA"],
+         season: (y, m) => (m >= 9 ? y + 1 : y), month: m => m, ageRef: null },
+    F: { off: 0, i16: ["PYD", "RYD", "REYD"], u8: ["opp", "home", "slotx", "CMP", "ATT", "PTD", "INT", "SK", "CAR", "RTD", "REC", "TGT", "RETD", "TKL", "DSK2", "DINT", "PD", "FF", "FUM"],
+         season: (y, m) => (m >= 8 ? y : y - 1), month: m => (m === 2 ? 1 : m), ageRef: [9, 1] },
+  };
+  const NOSUM = new Set(["opp", "home", "slotx"]);
+  for (const k in ROLES) ROLES[k].sum = [...ROLES[k].i16, ...ROLES[k].u8].filter(c => !NOSUM.has(c) && !(k === "P" && false));
+
+  function parse(buf, R) {
+    const dv = new DataView(buf), n = dv.getUint32(0, true);
+    let o = 4; const c = { n };
+    c.pid = new Uint16Array(buf, o, n); o += 2 * n;
+    c.day = new Uint16Array(buf, o, n); o += 2 * n;
+    for (const k of R.i16) { c[k] = new Int16Array(buf, o, n); o += 2 * n; }
+    for (const k of R.u8) { c[k] = new Uint8Array(buf, o, n); o += n; }
+    return c;
+  }
+
+  // calendar lookups; index 0 = 400 days before 2000-01-01
+  const ND = 10800, Y = new Uint16Array(ND), M = new Uint8Array(ND), D = new Uint8Array(ND), W = new Uint8Array(ND);
+  for (let d = 0; d < ND; d++) {
+    const t = new Date(Date.UTC(2000, 0, 1) + (d - 400) * 864e5);
+    Y[d] = t.getUTCFullYear(); M[d] = t.getUTCMonth() + 1; D[d] = t.getUTCDate(); W[d] = (t.getUTCDay() + 6) % 7;
+  }
+  const MN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const dayStr = d => `${MN[M[d] - 1]} ${D[d]}, ${Y[d]}`;
+
+  // bufs: {role: ArrayBuffer}
+  function Engine(bufs, meta) {
+    this.data = {}; for (const r in bufs) this.data[r] = parse(bufs[r], ROLES[r]);
+    this.meta = meta; this.players = meta.players;
+    this.tidx = {}; meta.teams.forEach((t, i) => (this.tidx[t[0]] = i));
+  }
+
+  function ageAt(b, d) { if (!b) return NaN; let a = Y[d] - b[0]; if (M[d] < b[1] || (M[d] === b[1] && D[d] < b[2])) a--; return a; }
+  function seasonAge(b, y, ref) { if (!b || !ref) return NaN; let a = y - b[0]; if (b[1] > ref[0] || (b[1] === ref[0] && b[2] > ref[1])) a--; return a; }
+
+  function stat(role, t, s) {
+    if (role === "B") {
+      switch (s) {
+        case "2B": return t.D2; case "3B": return t.D3;
+        case "XBH": return t.D2 + t.D3 + t.HR;
+        case "TB": return t.H + t.D2 + 2 * t.D3 + 3 * t.HR;
+        case "AVG": return t.AB > 0 ? t.H / t.AB : 0;
+        case "OBP": return (t.H + t.BB + t.HBP) / Math.max(1, t.AB + t.BB + t.HBP + t.SF);
+        case "SLG": return t.AB > 0 ? (t.H + t.D2 + 2 * t.D3 + 3 * t.HR) / t.AB : 0;
+        case "OPS": return stat(role, t, "OBP") + stat(role, t, "SLG");
+      }
+    } else if (role === "P") {
+      switch (s) {
+        case "IP": return t.OUT / 3;
+        case "ERA": return t.OUT > 0 ? t.ER * 27 / t.OUT : 99;
+        case "WHIP": return t.OUT > 0 ? (t.H + t.BB) * 3 / t.OUT : 99;
+        case "K9": return t.OUT > 0 ? t.SO * 27 / t.OUT : 0;
+      }
+    } else if (role === "N") {
+      switch (s) {
+        case "MISS": return t.FGA - t.FGM;
+        case "FGP": return t.FGA > 0 ? t.FGM / t.FGA : 0;
+        case "3PP": return t["3PA"] > 0 ? t["3PM"] / t["3PA"] : 0;
+        case "FTP": return t.FTA > 0 ? t.FTM / t.FTA : 0;
+        case "PPG": return t.G ? t.PTS / t.G : 0;
+        case "RPG": return t.G ? t.REB / t.G : 0;
+        case "APG": return t.G ? t.AST / t.G : 0;
+      }
+    } else if (role === "F") {
+      switch (s) {
+        case "SCRY": return t.RYD + t.REYD;
+        case "TD": return t.RTD + t.RETD;
+        case "CMPP": return t.ATT > 0 ? t.CMP / t.ATT : 0;
+        case "YPC": return t.CAR > 0 ? t.RYD / t.CAR : 0;
+        case "DSK": return t.DSK2 / 2;
+      }
+    }
+    return t[s];
+  }
+  function test(role, t, c) {
+    const x = stat(role, t, c[0]);
+    return c[1] === ">=" ? x >= c[2] - 1e-9 : x <= c[2] + 1e-9;
+  }
+
+  Engine.prototype.run = function (spec) {
+    const role = spec.role, R = ROLES[role], c = this.data[role], P = this.players, off = R.off;
+    const SUM = R.sum, cols = SUM.map(k => c[k]);
+    const opp = spec.opp != null && spec.opp !== "" ? this.tidx[spec.opp] : -1;
+    const home = spec.home != null && spec.home !== "" ? +spec.home : -1;
+    const month = spec.month ? +spec.month : 0, dow = spec.dow != null && spec.dow !== "" ? +spec.dow : -1;
+    const slot = spec.slot ? +spec.slot : 0, gs = !!+(spec.gs || 0);
+    const from = spec.from || 0, to = spec.to || 9999;
+    const agelt = spec.agelt ? +spec.agelt : 0, sagele = spec.sagele ? +spec.sagele : 0, sagege = spec.sagege ? +spec.sagege : 0;
+    const win = spec.window, N = +spec.N || 0, pers = !!spec.perseason;
+    const newOnly = (win === "first" && !pers) || agelt > 0;
+    const conds = spec.conds || [];
+    const acc = new Map(), games = [];
+    for (let i = 0, n = c.n; i < n; i++) {
+      const d = c.day[i] + off, y = R.season(Y[d], M[d]);
+      if (y < from || y > to) continue;
+      if (opp >= 0 && c.opp[i] !== opp) continue;
+      if (home >= 0 && c.home[i] !== home) continue;
+      if (month && R.month(M[d]) !== month) continue;
+      if (dow >= 0 && W[d] !== dow) continue;
+      if (slot && ((c.slotx[i] & 15) !== slot || !(c.slotx[i] & 16))) continue;
+      if (gs && !c.GS[i]) continue;
+      const p = c.pid[i], pl = P[p];
+      if (newOnly && !(pl.d >= 2000)) continue;
+      if (agelt && !(ageAt(pl.b, d) < agelt)) continue;
+      if (sagele && !(seasonAge(pl.b, y, R.ageRef) <= sagele)) continue;
+      if (sagege && !(seasonAge(pl.b, y, R.ageRef) >= sagege)) continue;
+      if (win === "game") {
+        const t = { p, G: 1, day: d, opp: c.opp[i], season: y };
+        for (let k = 0; k < SUM.length; k++) t[SUM[k]] = cols[k][i];
+        games.push(t); continue;
+      }
+      const key = (win === "season" || pers) ? p * 128 + (y - 1990) : p;
+      let a = acc.get(key);
+      if (!a) { a = { p, G: 0, y0: y, y1: y, season: (win === "season" || pers) ? y : 0, done: false }; for (const k of SUM) a[k] = 0; acc.set(key, a); }
+      if (a.done) continue;
+      for (let k = 0; k < SUM.length; k++) a[SUM[k]] += cols[k][i];
+      a.G++; a.y1 = y; a.day = d;
+      if (win === "first" && a.G === N) a.done = true;
+    }
+    let rows = win === "game" ? games : [...acc.values()];
+    if (win === "first") rows = rows.filter(r => r.done);
+    const total = rows.length;
+    for (const r of rows) { let m = 0; for (const cd of conds) if (test(role, r, cd)) m++; r.met = m; }
+    const key0 = conds[0] ? conds[0] : ["G", ">=", 0];
+    const dir = key0[1] === "<=" ? 1 : -1;
+    const k1 = conds[1];
+    const cmp = (a, b) => {
+      let x = stat(role, a, key0[0]) - stat(role, b, key0[0]);
+      if (x) return dir * x;
+      if (k1) { x = stat(role, a, k1[0]) - stat(role, b, k1[0]); if (x) return (k1[1] === "<=" ? 1 : -1) * x; }
+      return 0;
+    };
+    const hits = rows.filter(r => r.met === conds.length).sort(cmp);
+    const near = conds.length ? rows.filter(r => r.met < conds.length).sort((a, b) => (b.met - a.met) || cmp(a, b)).slice(0, 10) : [];
+    return { role, total, hits, near };
+  };
+
+  Engine.stat = stat; Engine.dayStr = dayStr; Engine.ROLES = ROLES;
+  root.Engine = Engine;
+  if (typeof module !== "undefined") module.exports = Engine;
+})(typeof window !== "undefined" ? window : globalThis);

@@ -1,0 +1,14 @@
+const fs=require('fs'),zlib=require('zlib');const Engine=require('../site/engine.js');
+const ab=f=>{const b=zlib.gunzipSync(Buffer.from(fs.readFileSync('site/'+f,'utf8'),'base64'));return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)};
+const L={mlb:['players.txt',{B:'bat.txt',P:'pit.txt'}],nba:['nba_players.txt',{N:'nba.txt'}],nfl:['nfl_players.txt',{F:'nfl.txt'}]};
+const lg=process.argv[2],K=+process.argv[3]||300;
+const meta=JSON.parse(Buffer.from(ab(L[lg][0])).toString());const bufs={};for(const r in L[lg][1])bufs[r]=ab(L[lg][1][r]);
+const E=new Engine(bufs,meta);
+const all=[];meta.players.forEach((p,i)=>p.s.forEach(s=>all.push([i,s])));
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+let ok=0,bad=[];const t0=Date.now();
+for(let k=0;k<K;k++){const [i,s]=all[Math.floor(rnd()*all.length)];const r=E.run(s[3]);
+ if(r.hits.length===1&&r.hits[0].p===i)ok++;else bad.push([meta.players[i].n,s[0],s[1],r.hits.length,r.hits.slice(0,3).map(h=>meta.players[h.p].n)]);}
+const pass=ok>=Math.floor(K*0.99);console.log(pass?'PASS':'FAIL',lg,'stats',all.length,'ok',ok,'of',K,Math.round((Date.now()-t0)/K),'ms/query');console.log(JSON.stringify(bad.slice(0,6),null,1));
+
+if(!(ok>=Math.floor(K*0.99)))process.exit(1);

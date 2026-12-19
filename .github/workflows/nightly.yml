@@ -1,0 +1,55 @@
+name: Nightly update (NBA + NFL)
+
+# Rebuilds the NBA and NFL stats every night and redeploys the site.
+# Also runs whenever you push a change, and can be started by hand from the Actions tab.
+on:
+  schedule:
+    - cron: "17 11 * * *"   # 11:17 UTC = 3:17 a.m. Pacific
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -r pipeline/requirements.txt
+      - name: Download and rebuild NBA + NFL stats
+        run: bash pipeline/nbanfl.sh
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Safety check (the site's search must agree with the generated stats)
+        run: |
+          node pipeline/check.js mlb 150
+          node pipeline/check.js nba 300
+          node pipeline/check.js nfl 300
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

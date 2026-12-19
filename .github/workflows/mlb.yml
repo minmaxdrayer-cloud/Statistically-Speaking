@@ -1,0 +1,57 @@
+name: MLB new-season check
+
+# Retrosheet releases each finished MLB season once, usually in the off-season.
+# On the 1st of every month this checks for a new season; if there is one it rebuilds
+# the MLB stats, saves them to the repository, and starts the nightly job to redeploy.
+on:
+  schedule:
+    - cron: "41 12 1 * *"   # 12:41 UTC on the 1st of each month
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Rebuild MLB even if no new season is out"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  mlb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -r pipeline/requirements.txt
+      - name: Check for a new season and rebuild
+        id: build
+        run: bash pipeline/mlb.sh ${{ inputs.force && '--force' || '' }}
+      - uses: actions/setup-node@v6
+        if: steps.build.outputs.updated == 'true'
+        with:
+          node-version: "22"
+      - name: Safety check
+        if: steps.build.outputs.updated == 'true'
+        run: node pipeline/check.js mlb 300
+      - name: Save the new MLB data and redeploy
+        if: steps.build.outputs.updated == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/players.txt site/bat.txt site/pit.txt pipeline/mlb_season.txt
+          git commit -m "MLB data through $(cat pipeline/mlb_season.txt)"
+          git push
+          gh workflow run nightly.yml
+      - name: Monthly keep-alive (GitHub pauses scheduled jobs after 60 days without a commit)
+        if: steps.build.outputs.updated != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "Monthly keep-alive"
+          git push
