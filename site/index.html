@@ -2,6 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Google tag (Google Tag Manager container GTM-KCZ2963K) -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KCZ2963K"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Statistically Speaking — The Record Book of Oddly Specific Sports Stats</title>
 <meta name="description" content="Every MLB, NBA and NFL game, indexed for statistical distinction. Find the oddly specific splits where a player stands alone, settle debates with Stat War, and export broadcast-style stat graphics.">
@@ -632,7 +639,7 @@ $("gfx").addEventListener("click", e => { if (e.target.id === "gfx") closeGfx();
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("gfx").hidden) closeGfx(); });
 $("gdl").addEventListener("click", () => {
   $("gcv").toBlob(b => {
-    try { const u = URL.createObjectURL(b), a = document.createElement("a"); a.href = u; a.download = GNAME + "-" + GF + ".png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); $("gmsg").textContent = "Saved as " + GNAME + "-" + GF + ".png"; }
+    try { const u = URL.createObjectURL(b), a = document.createElement("a"); a.href = u; a.download = GNAME + "-" + GF + ".png"; track("graphic_download", {league: GCUR.lg, graphic_type: GCUR.type, size: GF}); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); $("gmsg").textContent = "Saved as " + GNAME + "-" + GF + ".png"; }
     catch (e) { $("gmsg").textContent = "Downloading is blocked here. Right-click the image and choose Save Image."; }
   }, "image/png");
 });
@@ -689,6 +696,7 @@ function runWar() {
   if (r.none) { $("wres").innerHTML = `<p class="empty">No ${posName} record is on file for ${esc(r.none === "a" ? pa.n : pb.n)}.</p>`; return; }
   const name = t => t.replace(/\{A\}/g, `<b>${esc(pa.n)}</b>`).replace(/\{B\}/g, esc(pb.n));
   LASTWAR = {lg: L, role, a, b, r, pa, pb};
+  track("stat_war", {league: L, winner: pa.n, loser: pb.n});
   let h = `<h3>The case for ${esc(pa.n)} over ${esc(pb.n)}</h3>`;
   if (!r.findings.length) { $("wres").innerHTML = h + `<p class="verdict">No supporting evidence was located in the available record.</p>`; return; }
   h += `<p class="verdict">A review of both players' regular-season records ${esc(cfg.since)} identified <b>${r.wins.toLocaleString()}</b> statistical categories in which ${esc(pa.n)} outperformed ${esc(pb.n)}. The most significant findings are presented below.</p>`;
@@ -738,8 +746,10 @@ $("sgo").addEventListener("click", () => {
 
 // ---------------- leagues ----------------
 function snap() { try { window.claude?.hot?.snapshot?.(() => ({lg: L, cur: st()?.cur, spec: st()?.eng ? readSpec() : null})); } catch (e) {} }
+const track = (event, params) => { try { window.dataLayer && window.dataLayer.push(Object.assign({event}, params)); } catch (e) {} };
 async function go(lg, saved) {
   if (!LG[lg]) lg = "mlb";
+  track("league_view", {league: lg, page_title: "Statistically Speaking: " + lg.toUpperCase()});
   L = lg; const cfg = LG[lg];
   document.documentElement.dataset.lg = lg;
   document.querySelectorAll(".lgs a").forEach(a => a.setAttribute("aria-current", a.dataset.lg === lg ? "page" : "false"));
