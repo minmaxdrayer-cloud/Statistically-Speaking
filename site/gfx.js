@@ -188,13 +188,39 @@
     pill(ctx, x + w / 2, y + h, d.pill, s);
   }
 
+  // ---- several stats for one player: {title, sub, items:[{text, ctx}], pill}
+  async function list(ctx, f, W, H, s, c, d) {
+    const [x, y, w, h] = frame(f, W, H), pad = 44 * s;
+    panel(ctx, x, y, w, h, s);
+    const top = header(ctx, x + pad, y + pad * 0.8, w - 2 * pad, d.title, d.sub, s) + 14 * s;
+    const items = d.items.slice(0, 6), rh = (y + h - 46 * s - top) / items.length;
+    const nb = Math.min(rh * 0.62, 62 * s), tx = x + pad + nb + 26 * s, tw = x + w - pad - tx;
+    items.forEach((it, i) => {
+      const ry = top + i * rh;
+      if (i) { ctx.fillStyle = "rgba(255,255,255,.10)"; ctx.fillRect(x + pad, ry, w - 2 * pad, 1.5 * s); }
+      // gold number tile
+      rr(ctx, x + pad, ry + (rh - nb) / 2, nb, nb, 6 * s); ctx.fillStyle = GOLD; ctx.fill();
+      ctx.fillStyle = "#16181b"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = CF(700, nb * 0.6);
+      ctx.fillText(String(i + 1), x + pad + nb / 2, ry + rh / 2 + 2 * s);
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      const ctxH = it.ctx ? Math.min(26 * s, rh * 0.18) : 0;
+      const b = block(ctx, it.text, tw, rh - ctxH - 22 * s, 600, Math.min((f === "story" ? 64 : 46) * s, rh * 0.34), 16 * s, 1.15);
+      const total = b.lines.length * b.px * 1.15 + (ctxH ? ctxH + 8 * s : 0);
+      let ty = ry + (rh - total) / 2;
+      ctx.fillStyle = "#fff"; ctx.font = CF(600, b.px);
+      b.lines.forEach((l, k) => ctx.fillText(l, tx, ty + b.px * (k + 0.9) * 1.15));
+      if (ctxH) { ctx.fillStyle = GOLD; ctx.font = CF(700, ctxH); ctx.fillText(it.ctx.toUpperCase(), tx, ty + b.lines.length * b.px * 1.15 + ctxH + 4 * s); }
+    });
+    pill(ctx, x + w / 2, y + h, d.pill, s);
+  }
+
   async function render(cv, f, type, c, d) {
     await fonts();
     const [W, H] = FMT[f], s = f === "wide" ? 1 : f === "square" ? 0.95 : 1.32;
     cv.width = W; cv.height = H; const ctx = cv.getContext("2d");
     backdrop(ctx, W, H, c);
     await chrome(ctx, f, W, H, f === "story" ? 1 : s, c);
-    await ({ stat, duel, compare })[type](ctx, f, W, H, s, c, d);
+    await ({ stat, duel, compare, list })[type](ctx, f, W, H, s, c, d);
   }
   root.Gfx = { render, FMT };
 })(window);

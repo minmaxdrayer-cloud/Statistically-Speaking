@@ -154,6 +154,15 @@ button{cursor:pointer}
 .card .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;color:var(--mute);font-size:14px}
 .card button,.lt .sub button{border:0;background:var(--gold);color:#0c1a11;border-radius:4px;padding:8px 12px;min-height:40px;font-weight:600;font-size:14px}
 .empty{color:var(--mute);padding:18px 0}
+.pick{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);cursor:pointer;min-height:40px}
+.pick input{width:20px;height:20px;accent-color:var(--band);margin:0}
+.card.on,.finds li.on{outline:3px solid var(--gold);outline-offset:-1px}
+.selbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;background:#111;color:#fff;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.4);display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px 10px 18px;width:max-content;max-width:calc(100% - 24px)}
+.selbar[hidden]{display:none}
+.selbar b{font-weight:700}
+.selbar button{border:0;border-radius:4px;padding:8px 14px;min-height:40px;font-weight:600;font-size:14px;background:var(--gold);color:#0c1a11}
+.selbar #sclr{background:none;color:#fff;border:1px solid rgba(255,255,255,.4)}
+.selbar small{color:rgba(255,255,255,.65)}
 </style>
 <section class="pl wrap" id="player">
   <div class="phead"><h2 id="pname">—</h2><span class="meta" id="pmeta"></span></div>
@@ -303,6 +312,7 @@ td button{background:none;border:0;padding:4px 0;color:inherit;text-decoration:u
 .gbar button{border:0;border-radius:4px;padding:10px 16px;min-height:44px;font-weight:600;background:var(--gold);color:#0c1a11}
 .gbar #gx{background:#fff}
 </style>
+<div class="selbar" id="selbar" hidden role="region" aria-label="Selected stats"><span><b id="scount">0</b> selected <small>(up to 6)</small></span><button id="smake">Create graphic</button><button id="sclr">Clear selection</button></div>
 <div class="gfx" id="gfx" hidden role="dialog" aria-modal="true" aria-label="Graphic preview">
   <div class="gbox"><div class="gfmt" role="group" aria-label="Graphic size"><button data-f="wide" aria-pressed="true">Wide · 16:9</button><button data-f="square" aria-pressed="false">Square · 1:1</button><button data-f="story" aria-pressed="false">Story · 9:16</button></div>
   <canvas id="gcv" width="1600" height="900"></canvas>
@@ -447,7 +457,7 @@ function metaLine(p) {
   return [p.t, p.pos, yrs, `${p.g.toLocaleString()} games`].filter(Boolean).join(" · ");
 }
 function showPlayer(i) {
-  const s = st(); s.cur = i; ROT = 0; SHOWALL = false; const p = s.meta.players[i];
+  const s = st(); s.cur = i; ROT = 0; SHOWALL = false; if (SEL.kind === "p") selClear(); const p = s.meta.players[i];
   $("pname").textContent = p.n; $("pmeta").textContent = metaLine(p);
   const good = p.s.filter(x => !x[2]), bad = p.s.filter(x => x[2]), top = good[0] || bad[0];
   $("stage").innerHTML = top ? ltHTML(p, top) :
@@ -462,7 +472,7 @@ function renderList() {
   const all = p.s.filter(x => !!x[2] === SHOWBAD), cap = matchMedia("(max-width:600px)").matches ? 5 : 10;
   const Lst = SHOWALL || all.length <= cap + 2 ? all : all.slice(0, cap);
   $("tgood").setAttribute("aria-pressed", !SHOWBAD); $("tbad").setAttribute("aria-pressed", SHOWBAD);
-  $("plist").innerHTML = Lst.length ? Lst.map(x => `<div class="card${x[2] ? " bad" : ""}"><div class="cond">${esc(x[0])}</div><div class="foot"><span>${esc(x[1] || "")}</span><span><button class="gbtn" data-g="${s.cur}:${p.s.indexOf(x)}">Graphic</button> <button data-q="${s.cur}:${p.s.indexOf(x)}">See the list</button></span></div></div>`).join("")
+  $("plist").innerHTML = Lst.length ? Lst.map(x => `<div class="card${x[2] ? " bad" : ""}${SEL.kind === "p" && SEL.ids.includes(p.s.indexOf(x)) ? " on" : ""}"><div class="cond">${esc(x[0])}</div><label class="pick"><input type="checkbox" data-sp="${p.s.indexOf(x)}"${SEL.kind === "p" && SEL.ids.includes(p.s.indexOf(x)) ? " checked" : ""}> Include in graphic</label><div class="foot"><span>${esc(x[1] || "")}</span><span><button class="gbtn" data-g="${s.cur}:${p.s.indexOf(x)}">Graphic</button> <button data-q="${s.cur}:${p.s.indexOf(x)}">See the list</button></span></div></div>`).join("")
     : `<p class="empty">${SHOWBAD ? "No cautionary notes on file." : "No distinctions on file."}</p>`;
   if (Lst.length < all.length) $("plist").insertAdjacentHTML("afterend", `<button class="more" id="more">Show all ${all.length}</button>`);
 }
@@ -695,13 +705,14 @@ function runWar() {
   const posName = L === "mlb" ? (role === "B" ? "batting" : "pitching") : "";
   if (r.none) { $("wres").innerHTML = `<p class="empty">No ${posName} record is on file for ${esc(r.none === "a" ? pa.n : pb.n)}.</p>`; return; }
   const name = t => t.replace(/\{A\}/g, `<b>${esc(pa.n)}</b>`).replace(/\{B\}/g, esc(pb.n));
+  if (SEL.kind === "w") selClear();
   LASTWAR = {lg: L, role, a, b, r, pa, pb};
   track("stat_war", {league: L, winner: pa.n, loser: pb.n});
   let h = `<h3>The case for ${esc(pa.n)} over ${esc(pb.n)}</h3>`;
   if (!r.findings.length) { $("wres").innerHTML = h + `<p class="verdict">No supporting evidence was located in the available record.</p>`; return; }
   h += `<p class="verdict">A review of both players' regular-season records ${esc(cfg.since)} identified <b>${r.wins.toLocaleString()}</b> statistical categories in which ${esc(pa.n)} outperformed ${esc(pb.n)}. The most significant findings are presented below.</p>`;
   h += `<div class="wbtns"><button id="wcmp">Comparison graphic: key findings</button><button id="wcar">Comparison graphic: career totals</button></div>`;
-  h += `<ol class="finds">${r.findings.map((f, k) => `<li><span class="n">${k + 1}</span><span class="t">${name(esc(f.text).replace(/\{A\}/g, "{A}"))}</span><button data-w="${k}">Graphic</button><span class="k">${esc(f.stat)} · ${esc(f.label)} · ${f.games[0]} games vs. ${f.games[1]} games</span></li>`).join("")}</ol>`;
+  h += `<ol class="finds">${r.findings.map((f, k) => `<li><span class="n">${k + 1}</span><span class="t">${name(esc(f.text).replace(/\{A\}/g, "{A}"))}</span><button data-w="${k}">Graphic</button><label class="pick k"><input type="checkbox" data-sw="${k}"> Include in graphic</label><span class="k">${esc(f.stat)} · ${esc(f.label)} · ${f.games[0]} games vs. ${f.games[1]} games</span></li>`).join("")}</ol>`;
   $("wres").innerHTML = h;
 }
 const plateSub = p => [p.t, p.pos].filter(Boolean).join(" · ");
@@ -718,6 +729,38 @@ $("wres").addEventListener("click", e => {
       rows: W_.r.findings.slice(0, 6).map(f => ({label: `${f.stat} · ${f.label}`, a: f.a, b: f.b}))}, `${W_.pa.n}-vs-${W_.pb.n}`, lg);
   } else if (b.id === "wcar") {
     openGfx("compare", {title: "Career comparison", sub: `Regular season ${LG[lg].since}`, a: A, b: B, pill: SRC[lg], rows: StatWar.career(st().eng, W_.role, W_.a, W_.b)}, `${W_.pa.n}-vs-${W_.pb.n}-career`, lg);
+  }
+});
+
+// ---------------- multi-stat selection ----------------
+const SEL = {kind: null, ids: []};      // kind "p" = player distinctions, "w" = Stat War findings
+function selSync() {
+  $("selbar").hidden = !SEL.ids.length; $("scount").textContent = SEL.ids.length;
+  document.querySelectorAll("[data-sp]").forEach(c => { const on = SEL.kind === "p" && SEL.ids.includes(+c.dataset.sp); c.checked = on; c.closest(".card").classList.toggle("on", on); });
+  document.querySelectorAll("[data-sw]").forEach(c => { const on = SEL.kind === "w" && SEL.ids.includes(+c.dataset.sw); c.checked = on; c.closest("li").classList.toggle("on", on); });
+}
+function selClear() { SEL.kind = null; SEL.ids = []; selSync(); }
+document.addEventListener("change", e => {
+  const c = e.target; const k = c.dataset.sp != null ? "p" : c.dataset.sw != null ? "w" : null; if (!k) return;
+  const id = +(k === "p" ? c.dataset.sp : c.dataset.sw);
+  if (SEL.kind !== k) { SEL.kind = k; SEL.ids = []; }
+  if (c.checked) { if (SEL.ids.length >= 6) { c.checked = false; $("scount").textContent = "6 (maximum)"; return; } SEL.ids.push(id); }
+  else SEL.ids = SEL.ids.filter(x => x !== id);
+  if (!SEL.ids.length) SEL.kind = null;
+  selSync();
+});
+$("sclr").addEventListener("click", selClear);
+$("smake").addEventListener("click", () => {
+  if (!SEL.ids.length) return;
+  if (SEL.kind === "p") {
+    const s = st(), p = s.meta.players[s.cur], xs = SEL.ids.map(i => p.s[i]);
+    openGfx("list", {title: p.n, sub: [p.t, p.pos, LG[L].name].filter(Boolean).join(" · "), pill: "Regular season " + LG[L].since + " · " + SRC[L],
+      items: xs.map(x => ({text: x[0].replace(" " + LG[L].since, ""), ctx: x[1] || ""}))}, p.n + "-stats", L);
+  } else if (SEL.kind === "w" && LASTWAR) {
+    const W_ = LASTWAR, fs = SEL.ids.map(i => W_.r.findings[i]);
+    openGfx("compare", {title: "Head to head", sub: `Key statistical categories · regular season ${LG[W_.lg].since}`, pill: SRC[W_.lg],
+      a: {name: W_.pa.n, sub: plateSub(W_.pa)}, b: {name: W_.pb.n, sub: plateSub(W_.pb)},
+      rows: fs.map(f => ({label: `${f.stat} · ${f.label}`, a: f.a, b: f.b}))}, `${W_.pa.n}-vs-${W_.pb.n}`, W_.lg);
   }
 });
 
@@ -755,7 +798,7 @@ async function go(lg, saved) {
   document.querySelectorAll(".lgs a").forEach(a => a.setAttribute("aria-current", a.dataset.lg === lg ? "page" : "false"));
   $("htitle").textContent = cfg.name; $("hsub").textContent = cfg.sub.replace("{thru}", "");
   $("q").value = ""; $("sug").innerHTML = ""; $("res").innerHTML = ""; SHOWBAD = false;
-  $("wres").innerHTML = ""; LASTWAR = null; WSEL.a = WSEL.b = -1; $("wa").value = ""; $("wb").value = "";
+  $("wres").innerHTML = ""; LASTWAR = null; WSEL.a = WSEL.b = -1; $("wa").value = ""; $("wb").value = ""; selClear();
   $("lgnote").textContent = cfg.note;
   $("stage").innerHTML = `<div class="lt"><div class="bar"><span class="tag">${cfg.tag}</span><span class="who">Please wait</span></div><div class="main">Loading the ${cfg.name} database…</div><div class="sub"></div></div>`;
   $("hint").innerHTML = ""; $("pname").textContent = "—"; $("pmeta").textContent = ""; $("plist").innerHTML = "";
