@@ -179,7 +179,7 @@
       const mid = r0 + i * rh + rh / 2;
       if (i) { ctx.fillStyle = "rgba(255,255,255,.10)"; ctx.fillRect(x + pad, r0 + i * rh, w - 2 * pad, 1.5 * s); }
       ctx.textBaseline = "middle";
-      ctx.fillStyle = GOLD; fit(ctx, r.label, w * 0.36, 700, Math.min(rh * 0.3, 32 * s), 14 * s); ctx.fillText(r.label, cL, mid);
+      ctx.fillStyle = GOLD; fit(ctx, r.label, w * 0.38, 700, Math.min(rh * 0.34, 38 * s), 14 * s); ctx.fillText(r.label, cL, mid);
       ctx.fillStyle = "#fff"; const vp = Math.min(rh * 0.5, 64 * s);
       fit(ctx, r.a, colW, 700, vp, 18 * s); ctx.fillText(r.a, cA, mid + 2 * s);
       fit(ctx, r.b, colW, 700, vp, 18 * s); ctx.fillText(r.b, cB, mid + 2 * s);
