@@ -29,6 +29,18 @@
         ["DSK2", "count", "sacks", "Sacks"], ["DINT", "count", "interceptions", "INT"], ["TKL", "count", "tackles", "Tackles"], ["FF", "count", "forced fumbles", "FF"],
         ["FUM", "low", "fumbles lost", "Fum/G", "G", 3]],
   };
+  // franchises (team mode)
+  DEFS.TM = [["W", "count", "wins", "Wins"], ["R", "count", "runs", "Runs"], ["HR", "count", "home runs", "HR"], ["WPCT", "rate", "winning percentage", "Win %", "G", 3],
+    ["RA", "low", "runs allowed", "RA/G", "G", 3], ["ERA", "low", "team ERA", "ERA", "OUT", 45], ["SB", "count", "stolen bases", "SB"],
+    ["PSO", "count", "pitching strikeouts", "Pitch K"], ["H", "count", "hits", "Hits"]];
+  DEFS.TN = [["W", "count", "wins", "Wins"], ["PTS", "pg", "points", "PPG"], ["WPCT", "rate", "winning percentage", "Win %", "G", 3],
+    ["PA", "low", "points allowed", "Opp PPG", "G", 3], ["3PM", "count", "three-pointers", "3PM"], ["AST", "count", "assists", "AST"],
+    ["REB", "count", "rebounds", "REB"], ["BLK", "count", "blocked shots", "BLK"], ["STL", "count", "steals", "STL"],
+    ["FGP", "rate", "field-goal percentage", "FG%", "FGA", 100], ["3PP", "rate", "three-point percentage", "3P%", "3PA", 50], ["TOV", "low", "turnovers", "TOV/G", "G", 3]];
+  DEFS.TF = [["W", "count", "wins", "Wins"], ["PF", "count", "points", "Points"], ["WPCT", "rate", "winning percentage", "Win %", "G", 2],
+    ["PA", "low", "points allowed", "Opp PPG", "G", 2], ["PTD", "count", "passing touchdowns", "Pass TD"], ["RTD", "count", "rushing touchdowns", "Rush TD"],
+    ["RYD", "count", "rushing yards", "Rush Yds"], ["PYD", "count", "passing yards", "Pass Yds"], ["DSK2", "count", "sacks", "Sacks"],
+    ["DINT", "count", "interceptions", "INT"], ["FUM", "low", "fumbles lost", "Fum/G", "G", 2]];
   const PCT = new Set(["FGP", "3PP", "FTP", "CMPP"]);
 
   function total(role, t, s) { return root.Engine.stat(role, t, s); }
@@ -49,7 +61,9 @@
   function show(role, d, v) {
     const [s, kind] = d;
     if (kind === "pg") return v.toFixed(1);
+    if (kind === "low" && (s === "PA" || s === "RA")) return v.toFixed(1);
     if (kind === "low" && s !== "ERA" && s !== "WHIP") return s === "TOV" || s === "FUM" ? v.toFixed(2) : (v * 100).toFixed(1) + "%";
+    if (s === "WPCT") return v.toFixed(3).replace(/^0/, "");
     if (PCT.has(s)) return (v * 100).toFixed(1) + "%";
     if (s === "OUT") return Math.floor(v / 3) + (v % 3 ? "." + (v % 3) : "");
     if (s === "DSK2") return String(v / 2);
@@ -103,7 +117,7 @@
         const better = low ? va < vb : va > vb;
         if (!better) return;
         if (d[1] === "count" && va < (d[0] === "OUT" ? 6 : d[0] === "DSK2" ? 2 : 2)) return;
-        if (low && d[4] === "G" && (vb < (d[0] === "TOV" ? 1 : 0.15) || vb - va < vb * 0.25)) return;
+        if (low && d[4] === "G" && d[0] !== "PA" && d[0] !== "RA" && (vb < (d[0] === "TOV" ? 1 : 0.15) || vb - va < vb * 0.25)) return;
         wins++;
         const e = d[1] === "count" ? 0.05 : 0.01;
         const [oa, ob] = overall[di];
@@ -167,11 +181,12 @@
     const [s, kind, noun, short, den, min] = c.d;
     const a = show(role, c.d, c.va), b = show(role, c.d, c.vb), P = phrase(c.sub, role, ctx);
     let verb;
-    if (kind === "count") verb = `{A} has more ${noun} than {B} (${a} to ${b})`;
-    else if (kind === "pg") verb = `{A} averages more ${noun} per game than {B} (${a} to ${b})`;
-    else if (kind === "rate") verb = `{A} has a higher ${noun} than {B} (${a} to ${b}, minimum ${min} ${denName(den)} each)`;
-    else if (den === "G") verb = `{A} averages fewer ${noun} per game than {B} (${a} to ${b}, minimum ${min} games each)`;
-    else verb = `{A} has a lower ${noun} than {B} (${a} to ${b}, minimum ${den === "OUT" ? min / 3 : min} ${denName(den)} each)`;
+    const team = role[0] === "T" && role.length === 2, has = team ? "have" : "has", avg = team ? "average" : "averages";
+    if (kind === "count") verb = `{A} ${has} more ${noun} than {B} (${a} to ${b})`;
+    else if (kind === "pg") verb = `{A} ${avg} more ${noun} per game than {B} (${a} to ${b})`;
+    else if (kind === "rate") verb = `{A} ${has} a higher ${noun} than {B} (${a} to ${b}, minimum ${min} ${denName(den)} each)`;
+    else if (den === "G") verb = `{A} ${avg} fewer ${noun} per game than {B} (${a} to ${b}, minimum ${min} games each)`;
+    else verb = `{A} ${has} a lower ${noun} than {B} (${a} to ${b}, minimum ${den === "OUT" ? min / 3 : min} ${denName(den)} each)`;
     const minTxt = kind === "rate" || (kind === "low" && den !== "G") ? `Minimum ${den === "OUT" && kind === "low" ? min / 3 : min} ${denName(den)} each`
       : kind === "low" ? `Minimum ${min} games each` : kind === "pg" ? "Per game" : "";
     const title = (kind === "pg" ? noun + " per game" : kind === "low" && den === "G" ? noun + " per game" : noun);
@@ -187,7 +202,10 @@
       P: [["G", "count", "", "Games"], ["W", "count", "", "Wins"], ["SO", "count", "", "Strikeouts"], ["SV", "count", "", "Saves"], ["ERA", "low", "", "ERA"], ["WHIP", "low", "", "WHIP"]],
       N: [["G", "count", "", "Games"], ["PTS", "pg", "", "Points/G"], ["REB", "pg", "", "Rebounds/G"], ["AST", "pg", "", "Assists/G"], ["FGP", "rate", "", "FG%"], ["3PM", "count", "", "3-pointers"]],
       F: [["G", "count", "", "Games"], ["PYD", "count", "", "Pass Yds"], ["PTD", "count", "", "Pass TD"], ["INT", "count", "", "INT thrown"], ["RYD", "count", "", "Rush Yds"], ["RTD", "count", "", "Rush TD"],
-          ["REC", "count", "", "Receptions"], ["REYD", "count", "", "Rec Yds"], ["RETD", "count", "", "Rec TD"], ["TKL", "count", "", "Tackles"], ["DSK2", "count", "", "Sacks"], ["DINT", "count", "", "INT"]] }[role];
+          ["REC", "count", "", "Receptions"], ["REYD", "count", "", "Rec Yds"], ["RETD", "count", "", "Rec TD"], ["TKL", "count", "", "Tackles"], ["DSK2", "count", "", "Sacks"], ["DINT", "count", "", "INT"]],
+      TM: [["G", "count", "", "Games"], ["W", "count", "", "Wins"], ["WPCT", "rate", "", "Win %"], ["R", "count", "", "Runs"], ["HR", "count", "", "HR"], ["ERA", "low", "", "ERA"]],
+      TN: [["G", "count", "", "Games"], ["W", "count", "", "Wins"], ["WPCT", "rate", "", "Win %"], ["PTS", "pg", "", "Points/G"], ["PA", "low", "", "Opp Points/G", "G", 1], ["3PM", "count", "", "3-pointers"]],
+      TF: [["G", "count", "", "Games"], ["W", "count", "", "Wins"], ["WPCT", "rate", "", "Win %"], ["PF", "pg", "", "Points/G"], ["PA", "low", "", "Opp Points/G", "G", 1], ["DSK2", "count", "", "Sacks"]] }[role];
     if (role === "F") defs = [defs[0], ...defs.slice(1).filter(d => total(role, TA, d[0]) + total(role, TB, d[0]) > 0)].slice(0, 6);
     return defs.map(d => {
       const va = d[0] === "G" ? TA.G : value(role, TA, d), vb = d[0] === "G" ? TB.G : value(role, TB, d);

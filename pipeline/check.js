@@ -1,8 +1,12 @@
 const fs=require('fs'),zlib=require('zlib');const Engine=require('../site/engine.js');
 const ab=f=>{const b=zlib.gunzipSync(Buffer.from(fs.readFileSync('site/'+f,'utf8'),'base64'));return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)};
-const L={mlb:['players.txt',{B:'bat.txt',P:'pit.txt'}],nba:['nba_players.txt',{N:'nba.txt'}],nfl:['nfl_players.txt',{F:'nfl.txt'}]};
+const L={mlb:['players.txt',{B:'bat.txt',P:'pit.txt'},'TM'],nba:['nba_players.txt',{N:'nba.txt'},'TN'],nfl:['nfl_players.txt',{F:'nfl.txt'},'TF']};
 const lg=process.argv[2],K=+process.argv[3]||300;
 const meta=JSON.parse(Buffer.from(ab(L[lg][0])).toString());const bufs={};for(const r in L[lg][1])bufs[r]=ab(L[lg][1][r]);
+// team mode: merge franchises onto the player list, as the site does
+if(fs.existsSync('site/'+lg+'_teams_meta.txt')){const tm=JSON.parse(Buffer.from(ab(lg+'_teams_meta.txt')).toString());
+ if(tm.offset!==meta.players.length){console.log('FAIL team offset',tm.offset,meta.players.length);process.exit(1);}
+ meta.players.push(...tm.teams);bufs[tm.role]=ab(lg+'_teams.txt');}
 const E=new Engine(bufs,meta);
 const all=[];meta.players.forEach((p,i)=>p.s.forEach(s=>all.push([i,s])));
 let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;

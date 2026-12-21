@@ -272,7 +272,7 @@ for p in keep:
     b = [int(x.by), int(x.bm), int(x.bd)] if not pd.isna(x.by) else None
     nmv = x["name"] if isinstance(x["name"], str) else "Unknown player"
     tm = TEAMS.get(x.team, x.team) if LG == "nba" else NFLT.get(x.team, x.team if isinstance(x.team, str) else "")
-    players.append({"n": nmv, "b": b, "d": 9999 if x.new else 0, "g": int(t.n), "y": [int(t.y0), int(t.y1)],
+    players.append({"id": p, "n": nmv, "b": b, "d": 9999 if x.new else 0, "g": int(t.n), "y": [int(t.y0), int(t.y1)],
                     "t": tm if isinstance(tm, str) else "", "pos": x.pos if isinstance(x.pos, str) else "", "s": stats.get(p, [])})
 meta = {"teams": [[t, t, TEAMS.get(t, t)] for t in TL], "players": players,
         "seasons": [int(g.season.min()), int(g.season.max())], "last": g.date.max().strftime("%Y-%m-%d")}

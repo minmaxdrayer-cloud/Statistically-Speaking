@@ -42,7 +42,7 @@ h1,h2,h3,.cond{font-family:Oswald,Impact,sans-serif;font-weight:700;line-height:
 button,input,select{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+.scroll{overflow-x:auto}html{scroll-padding-top:112px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -57,7 +57,7 @@ button{cursor:pointer}
 .jump a{color:rgba(255,255,255,.78);text-decoration:none;padding:6px 0}
 .jump a:hover{color:#fff}
 @media(max-width:600px){.hero{padding:20px 0 28px}.stage{margin-top:22px}.lt .main{padding:12px 14px}.lt .sub{padding:7px 14px}.card .cond{font-size:18px}.card{padding:12px 14px}}
-@media(max-width:600px){.nav .wrap{gap:4px 10px}.brand{font-size:17px}.brand img{width:32px;height:32px}.lgs a{padding:8px 13px;font-size:16px}.jump{gap:2px 16px}}
+@media(max-width:600px){html{scroll-padding-top:136px}.jump{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding-bottom:6px}.jump::-webkit-scrollbar{display:none}.nav .wrap{gap:4px 10px}.brand{font-size:17px}.brand img{width:32px;height:32px}.lgs a{padding:8px 13px;font-size:16px}.jump{gap:2px 16px}}
 .brand b{color:var(--gold)}
 .lgs{display:flex;gap:4px}
 .lgs a{color:#fff;text-decoration:none;font:700 18px Oswald,sans-serif;letter-spacing:1px;padding:10px 18px;border-radius:4px;min-height:44px;display:flex;align-items:center}
@@ -68,7 +68,7 @@ button{cursor:pointer}
   <div class="wrap">
     <a class="brand" href="#"><img src="img/logo-96.png" alt="" width="38" height="38"><span>Statistically <b>Speaking</b></span></a>
     <div class="lgs"><a href="#mlb" data-lg="mlb">MLB</a><a href="#nba" data-lg="nba">NBA</a><a href="#nfl" data-lg="nfl">NFL</a></div>
-    <div class="jump"><a href="#" data-j="player">Player distinctions</a><a href="#" data-j="war">Stat War</a><a href="#" data-j="builder">Query the record book</a><a href="#" data-j="about">Methodology</a></div>
+    <div class="jump"><a href="#" data-j="rof">Real or Fake?</a><a href="#" data-j="tonight">Tonight's Notes</a><a href="#" data-j="player">Distinctions</a><a href="#" data-j="war">Stat War</a><a href="#" data-j="builder">Query the record book</a><a href="#" data-j="about">Methodology</a></div>
   </div>
 </nav>
 
@@ -140,6 +140,56 @@ button{cursor:pointer}
 </section>
 
 <style>
+.rof{background:var(--card);border-bottom:1px solid var(--line);padding:30px 0 34px}
+.rhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 20px;margin-bottom:16px}
+.rhead .sk{font:700 15px Oswald,sans-serif;letter-spacing:1px;background:var(--gold);color:#0c1a11;padding:6px 12px;display:inline-block;margin-bottom:10px}
+.rhead h2{font-size:clamp(24px,3.4vw,34px);max-width:30ch}
+.rmeta{color:var(--mute);margin:0}
+.rcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.rc{border:1px solid var(--line);border-top:5px solid var(--band);border-radius:4px;padding:16px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.rc .rl{font:700 13px Oswald,sans-serif;letter-spacing:1px;color:var(--mute)}
+.rc h3{font-size:22px}
+.rc p{margin:0;font-size:16px;line-height:1.45;flex:1}
+.rc button{align-self:flex-start;border:2px solid var(--ink);background:none;color:var(--ink);border-radius:4px;padding:9px 14px;min-height:44px;font-weight:600}
+.rc button:hover{background:var(--ink);color:var(--bg)}
+.rc.isfake{border-top-color:var(--red)} .rc.isreal{border-top-color:#2e8b57}
+.rc.picked{outline:3px solid var(--gold);outline-offset:-1px}
+.rc .rv{flex:0;font-size:14px;color:var(--mute)} .rc .rv.fab b{color:var(--red)} .rc .rv.ok b{color:#2e8b57}
+.rc .rv a{color:inherit}
+.rsum{margin:16px 0 8px;font-size:17px}
+.shr{border:1px solid var(--line);background:none;color:var(--ink);border-radius:4px;padding:7px 12px;min-height:36px;font-weight:600;font-size:14px;vertical-align:middle}
+.ton{padding-top:32px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.thead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 20px;margin-bottom:14px}
+.ton h2{font-size:clamp(28px,4vw,40px)}
+.ton .thead p{margin:6px 0 0;color:var(--mute)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:12px}
+.tg{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--band);border-radius:4px;padding:14px 16px}
+.tg header{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px}
+.tg h3{font-size:22px}
+.tg header span{color:var(--mute);font-size:14px;white-space:nowrap}
+.tg ul{list-style:none;margin:0;padding:0}
+.tg li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.45}
+.tg li:last-child{border-bottom:0}
+.tg li small{color:var(--mute);font-size:12px}
+.tg .tc{color:var(--mute);font-size:13px}
+.tg .tb{display:flex;gap:6px;margin-left:auto}
+.tg .tb button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:4px;padding:5px 10px;min-height:34px;font-size:13px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:6px;z-index:70;font-size:14px;max-width:calc(100% - 32px);overflow-wrap:anywhere;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.toast[hidden]{display:none}
+</style>
+<section class="rof" id="rof" hidden aria-label="Real or Fake">
+  <div class="wrap">
+    <div class="rhead"><div><span class="sk">REAL OR FAKE?</span><h2>Two of these statistics are accurate. One has been fabricated.</h2></div><p class="rmeta" id="rmeta"></p></div>
+    <div class="rcards" id="rcards"></div>
+    <div id="rres"></div>
+  </div>
+</section>
+<section class="ton wrap" id="tonight" aria-label="Tonight's Notes">
+  <div class="thead"><div><h2 id="ttitle">Tonight's Notes</h2><p id="tsub"></p></div><button class="shr" id="tshare">Share</button></div>
+  <div id="tgames"></div>
+</section>
+
+<style>
 .pl{padding-top:36px;padding-bottom:20px}
 .phead{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:baseline;justify-content:space-between;border-bottom:3px solid var(--ink);padding-bottom:12px}
 .phead h2{font-size:clamp(32px,5vw,48px)}
@@ -165,7 +215,7 @@ button{cursor:pointer}
 .selbar small{color:rgba(255,255,255,.65)}
 </style>
 <section class="pl wrap" id="player">
-  <div class="phead"><h2 id="pname">—</h2><span class="meta" id="pmeta"></span></div>
+  <div class="phead"><h2 id="pname">—</h2><span class="meta"><span id="pmeta"></span> <button class="shr" id="pshare">Share</button></span></div>
   <div class="tabs" role="group" aria-label="Which stats">
     <button id="tgood" aria-pressed="true">Distinctions</button>
     <button id="tbad" aria-pressed="false">Cautionary notes</button>
@@ -312,6 +362,7 @@ td button{background:none;border:0;padding:4px 0;color:inherit;text-decoration:u
 .gbar button{border:0;border-radius:4px;padding:10px 16px;min-height:44px;font-weight:600;background:var(--gold);color:#0c1a11}
 .gbar #gx{background:#fff}
 </style>
+<div class="toast" id="toast" hidden role="status"></div>
 <div class="selbar" id="selbar" hidden role="region" aria-label="Selected stats"><span><b id="scount">0</b> selected <small>(up to 6)</small></span><button id="smake">Create graphic</button><button id="sclr">Clear selection</button></div>
 <div class="gfx" id="gfx" hidden role="dialog" aria-modal="true" aria-label="Graphic preview">
   <div class="gbox"><div class="gfmt" role="group" aria-label="Graphic size"><button data-f="wide" aria-pressed="true">Wide · 16:9</button><button data-f="square" aria-pressed="false">Square · 1:1</button><button data-f="story" aria-pressed="false">Story · 9:16</button></div>
@@ -336,10 +387,11 @@ const LG = {
     name: "MLB", since: "since 2000", tag: "SINCE 2000",
     sub: "Every regular-season game since 2000{thru}, indexed for statistical distinction.",
     meta: ["players.txt", 689364], data: {B: ["bat.txt", 7471060], P: ["pit.txt", 3377252]},
-    roles: [["B", "Hitters"], ["P", "Pitchers"]], seasons: [2000, 2026], sl: y => String(y),
+    roles: [["B", "Hitters"], ["P", "Pitchers"], ["TM", "Teams"]], seasons: [2000, 2026], sl: y => String(y),
+    trole: "TM", tm: ["mlb_teams_meta.txt", 25000], td: ["mlb_teams.txt", 1115000],
     months: [[4,"March/April"],[5,"May"],[6,"June"],[7,"July"],[8,"August"],[9,"September"],[10,"October"]],
     slot: {B: ["Batting order", [[1,"Leadoff"],[2,"2nd"],[3,"3rd"],[4,"Cleanup"],[5,"5th"],[6,"6th"],[7,"7th"],[8,"8th"],[9,"9th"]]]},
-    age: true, star: "Aaron Judge", war: {B: ["Jeff Francoeur", "Albert Pujols"], P: ["Barry Zito", "Clayton Kershaw"]},
+    age: true, star: "Aaron Judge", war: {B: ["Jeff Francoeur", "Albert Pujols"], P: ["Barry Zito", "Clayton Kershaw"], TM: ["Pittsburgh Pirates", "New York Yankees"]},
     start: {role: "B", window: "first", N: 11, opp: "BAL", conds: [["H", ">=", 17], ["RBI", ">=", 13]]},
     note: "Regular-season games since 2000; MLB refreshes once a year, when Retrosheet releases the finished season. “First N career games” and “before turning X” stats only compare players who debuted in 2000 or later, so careers aren't cut off partway. Teams are counted by franchise (Expos with the Nationals, Florida with Miami, Oakland with the Athletics).",
   },
@@ -347,10 +399,11 @@ const LG = {
     name: "NBA", since: "since 2001-02", tag: "SINCE 2001-02",
     sub: "Every regular-season game since 2001-02{thru}, indexed for statistical distinction.",
     meta: ["nba_players.txt", 460000], data: {N: ["nba.txt", 6041000]},
-    roles: [["N", "Players"]], seasons: [2002, 2027], sl: y => `${y - 1}-${String(y).slice(2)}`,
+    roles: [["N", "Players"], ["TN", "Teams"]], seasons: [2002, 2027], sl: y => `${y - 1}-${String(y).slice(2)}`,
+    trole: "TN", tm: ["nba_teams_meta.txt", 20000], td: ["nba_teams.txt", 889000],
     months: [[10,"October"],[11,"November"],[12,"December"],[1,"January"],[2,"February"],[3,"March"],[4,"April"],[7,"July (2020)"],[8,"August (2020)"]],
     slot: {N: ["Role", [[1,"Starter"],[2,"Off the bench"]]]},
-    age: false, star: "Stephen Curry", war: {N: ["Alex Caruso", "LeBron James"]},
+    age: false, star: "Stephen Curry", war: {N: ["Alex Caruso", "LeBron James"], TN: ["Sacramento Kings", "San Antonio Spurs"]},
     start: {role: "N", window: "game", conds: [["PTS", ">=", 50], ["AST", ">=", 10]]},
     note: "Regular-season games from 2001-02 through the current season, refreshed nightly; All-Star Games and NBA Cup championship games (which don't count in the standings) are left out. ESPN's records miss a handful of early-season games (about a dozen in 2005-06), so a few totals from those years run slightly low. “First N career games” stats only compare players who first appeared in 2002-03 or later. Teams count by franchise (Sonics with the Thunder, New Jersey with Brooklyn, the 2001-02 Charlotte Hornets with the Pelicans, the Bobcats with today's Hornets).",
   },
@@ -358,9 +411,10 @@ const LG = {
     name: "NFL", since: "since 1999", tag: "SINCE 1999",
     sub: "Every regular-season game since 1999{thru}, indexed for statistical distinction.",
     meta: ["nfl_players.txt", 690000], data: {F: ["nfl.txt", 2409000]},
-    roles: [["F", "Players"]], seasons: [1999, 2026], sl: y => String(y),
+    roles: [["F", "Players"], ["TF", "Teams"]], seasons: [1999, 2026], sl: y => String(y),
+    trole: "TF", tm: ["nfl_teams_meta.txt", 24000], td: ["nfl_teams.txt", 167000],
     months: [[9,"September"],[10,"October"],[11,"November"],[12,"December"],[1,"January"]],
-    slot: {}, age: true, star: "Patrick Mahomes", war: {F: ["Daniel Jones", "Tom Brady"]},
+    slot: {}, age: true, star: "Patrick Mahomes", war: {F: ["Daniel Jones", "Tom Brady"], TF: ["Cleveland Browns", "New England Patriots"]},
     start: {role: "F", window: "game", conds: [["RYD", ">=", 200], ["RTD", ">=", 3]]},
     note: "Regular-season games from 1999 through the latest week, refreshed nightly. A “game” is one where the player recorded a stat, so linemen and quiet backups have fewer games than they played. “First N career games” and “before turning X” stats only compare players who entered the league in 1999 or later. Teams count by franchise (Oakland with Las Vegas, San Diego with the Chargers, St. Louis with the Rams).",
   },
@@ -369,10 +423,14 @@ const STATS = {
   B: [["H","Hits"],["HR","Home runs"],["RBI","RBI"],["R","Runs"],["BB","Walks"],["SO","Strikeouts"],["SB","Stolen bases"],["2B","Doubles"],["3B","Triples"],["XBH","Extra-base hits"],["TB","Total bases"],["PA","Plate appearances"],["AB","At-bats"],["AVG","Batting avg"],["OBP","On-base pct"],["SLG","Slugging pct"],["OPS","OPS"]],
   P: [["SO","Strikeouts"],["W","Wins"],["L","Losses"],["SV","Saves"],["OUT","Innings"],["H","Hits allowed"],["ER","Earned runs"],["R","Runs allowed"],["BB","Walks"],["HR","Home runs allowed"],["ERA","ERA"],["WHIP","WHIP"],["K9","K per 9"],["G","Appearances"],["GS","Starts"]],
   N: [["PTS","Points"],["REB","Rebounds"],["AST","Assists"],["STL","Steals"],["BLK","Blocks"],["3PM","Threes made"],["3PA","Three-point attempts"],["FGM","Field goals made"],["FGA","Shot attempts"],["MISS","Missed shots"],["FTM","Free throws made"],["FTA","Free throw attempts"],["OREB","Offensive rebounds"],["TOV","Turnovers"],["PF","Fouls"],["MIN","Minutes"],["FGP","FG%"],["3PP","3P%"],["FTP","FT%"],["PPG","Points per game"],["G","Games"]],
+  TM: [["W","Wins"],["L","Losses"],["WPCT","Win %"],["R","Runs"],["RA","Runs allowed"],["DIFF","Run differential"],["H","Hits"],["HR","Home runs"],["SB","Stolen bases"],["BB","Walks"],["SO","Strikeouts at the plate"],["PSO","Pitching strikeouts"],["ERA","Team ERA"],["G","Games"]],
+  TN: [["W","Wins"],["L","Losses"],["WPCT","Win %"],["PTS","Points"],["PA","Points allowed"],["DIFF","Point differential"],["REB","Rebounds"],["AST","Assists"],["STL","Steals"],["BLK","Blocks"],["3PM","Threes made"],["TOV","Turnovers"],["FGP","FG%"],["3PP","3P%"],["G","Games"]],
+  TF: [["W","Wins"],["L","Losses"],["WPCT","Win %"],["PF","Points"],["PA","Points allowed"],["DIFF","Point differential"],["PYD","Passing yards"],["RYD","Rushing yards"],["PTD","Passing TDs"],["RTD","Rushing TDs"],["DSK2","Sacks"],["DINT","Interceptions"],["INT","Interceptions thrown"],["FUM","Fumbles lost"],["SK","Sacks allowed"],["G","Games"]],
   F: [["PYD","Passing yards"],["PTD","Passing TDs"],["INT","Interceptions thrown"],["CMP","Completions"],["ATT","Pass attempts"],["CMPP","Completion %"],["SK","Sacks taken"],["RYD","Rushing yards"],["RTD","Rushing TDs"],["CAR","Carries"],["YPC","Yards per carry"],["REC","Catches"],["TGT","Targets"],["REYD","Receiving yards"],["RETD","Receiving TDs"],["SCRY","Scrimmage yards"],["TD","Scrimmage TDs"],["FUM","Fumbles lost"],["TKL","Tackles"],["DSK2","Sacks"],["DINT","Interceptions"],["PD","Passes defensed"],["FF","Forced fumbles"],["G","Games"]],
 };
-const PCT = new Set(["FGP","3PP","FTP","CMPP"]), RATE3 = new Set(["AVG","OBP","SLG"]);
-const RATE = new Set(["AVG","OBP","SLG","OPS","ERA","WHIP","K9","FGP","3PP","FTP","CMPP","YPC","PPG"]);
+const PCT = new Set(["FGP","3PP","FTP","CMPP"]), RATE3 = new Set(["AVG","OBP","SLG","WPCT"]);
+const RATE = new Set(["AVG","OBP","SLG","OPS","ERA","WHIP","K9","FGP","3PP","FTP","CMPP","YPC","PPG","WPCT"]);
+const isTeamRole = r => r === "TM" || r === "TN" || r === "TF";
 const ip = o => Math.floor(o / 3) + (o % 3 ? "." + (o % 3) : "");
 function fmt(s, v) {
   if (s === "OUT") return ip(v);
@@ -394,13 +452,14 @@ function parseVal(s, txt) {
 }
 const lower = (role, s) => (STATS[role].find(x => x[0] === s)?.[1] || s).replace(/^(FG%|3P%|FT%|OPS|ERA|WHIP|RBI)$/, m => m).replace(/^[A-Z][a-z]/, m => m.toLowerCase());
 const COLS = {B: ["G","PA","H","HR","RBI","R","BB","SO","SB","AVG","OPS"], P: ["G","OUT","W","L","SV","H","ER","BB","SO","ERA"],
-  N: ["G","MIN","PTS","REB","AST","STL","BLK","3PM","TOV","FGP"]};
+  N: ["G","MIN","PTS","REB","AST","STL","BLK","3PM","TOV","FGP"],
+  TM: ["G","W","WPCT","R","RA","HR","SB","ERA"], TN: ["G","W","WPCT","PTS","PA","3PM","AST","REB"], TF: ["G","W","WPCT","PF","PA","PYD","RYD","DSK2"]};
 const FGROUP = [[["PYD","PTD","INT","CMP","ATT","CMPP","SK"], ["G","CMP","ATT","CMPP","PYD","PTD","INT"]],
   [["RYD","RTD","CAR","YPC"], ["G","CAR","RYD","YPC","RTD","REC","REYD"]],
   [["REC","TGT","REYD","RETD"], ["G","TGT","REC","REYD","RETD"]],
   [["SCRY","TD","FUM"], ["G","RYD","REYD","SCRY","TD","FUM"]],
   [["TKL","DSK2","DINT","PD","FF"], ["G","TKL","DSK2","DINT","PD","FF"]]];
-const HEAD = {OUT: "IP", DSK2: "SK", FGP: "FG%", "3PP": "3P%", FTP: "FT%", CMPP: "CMP%"};
+const HEAD = {OUT: "IP", DSK2: "SK", FGP: "FG%", "3PP": "3P%", FTP: "FT%", CMPP: "CMP%", WPCT: "W%", PSO: "K (P)", DIFF: "+/-"};
 
 // ---------------- state ----------------
 const S = {};   // per league: {meta, eng, cur, loading}
@@ -424,9 +483,13 @@ async function ensureMeta(lg) {
   const s = S[lg];
   if (!s.metaP) s.metaP = (async () => {
     const m = JSON.parse(new TextDecoder().decode(await load(cfg.meta[0], cfg.meta[1])));
+    try {   // team mode: franchises are appended to the player list (their ids continue the numbering)
+      const tm = JSON.parse(new TextDecoder().decode(await load(cfg.tm[0], cfg.tm[1])));
+      if (tm.offset === m.players.length) { m.players.push(...tm.teams); s.teams = true; }
+    } catch (e) {}
     m.teams.forEach(t => (s.nick[t[0]] = t[2]));
     m.players.forEach(p => (p.k = String(p.n).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")));
-    const w = p => (p.pa != null ? p.pa + 4 * p.ip : p.g * 10) + p.s.length * 40;
+    const w = p => p.team ? 1e12 : (p.pa != null ? p.pa + 4 * p.ip : p.g * 10) + p.s.length * 40;
     s.order = m.players.map((p, i) => i).sort((a, b) => w(m.players[b]) - w(m.players[a]));
     if (m.seasons) cfg.seasons = m.seasons;
     s.meta = m; return m;
@@ -437,10 +500,11 @@ async function ensureMeta(lg) {
 function startEng(lg) {
   const cfg = LG[lg], s = S[lg];
   if (!s.engP) s.engP = (async () => {
-    const roles = Object.keys(cfg.data), prog = {}; let tot = 0; roles.forEach(r => (tot += cfg.data[r][1]));
-    const bar = () => { if (L !== lg) return; let x = 0; roles.forEach(r => (x += (prog[r] || 0) * cfg.data[r][1])); const pc = Math.round(100 * x / tot);
+    const files = Object.assign({}, cfg.data, s.teams ? {[cfg.trole]: cfg.td} : {});
+    const roles = Object.keys(files), prog = {}; let tot = 0; roles.forEach(r => (tot += files[r][1]));
+    const bar = () => { if (L !== lg) return; let x = 0; roles.forEach(r => (x += (prog[r] || 0) * files[r][1])); const pc = Math.round(100 * x / tot);
       $("prog").style.display = ""; $("prog").firstChild.style.width = pc + "%"; $("status").textContent = `Loading ${cfg.name} game logs… ${pc}%`; };
-    const bufs = {}; await Promise.all(roles.map(async r => { bufs[r] = await load(cfg.data[r][0], cfg.data[r][1], x => { prog[r] = x; bar(); }); }));
+    const bufs = {}; await Promise.all(roles.map(async r => { bufs[r] = await load(files[r][0], files[r][1], x => { prog[r] = x; bar(); }); }));
     s.eng = new Engine(bufs, s.meta); return s.eng;
   })();
 }
@@ -449,10 +513,11 @@ function startEng(lg) {
 function stripSince(t) { return t.replace(" " + LG[L].since, ""); }
 function ltHTML(p, s) {
   const i = st().meta.players.indexOf(p);
-  return `<div class="lt"><div class="bar"><span class="tag">${LG[L].tag}</span><span class="who">${esc(p.n)}</span></div><div class="main">${esc(stripSince(s[0]))}</div><div class="sub">${s[1] ? `<span>${esc(s[1])}</span>` : ""}<button data-q="${i}:${p.s.indexOf(s)}">See the list</button><button data-g="${i}:${p.s.indexOf(s)}">Graphic</button></div></div>`;
+  return `<div class="lt"><div class="bar"><span class="tag">${LG[L].tag}</span><span class="who">${esc(p.n)}</span></div><div class="main">${esc(stripSince(s[0]))}</div><div class="sub">${s[1] ? `<span>${esc(s[1])}</span>` : ""}<button data-q="${i}:${p.s.indexOf(s)}">See the list</button><button data-g="${i}:${p.s.indexOf(s)}">Graphic</button><button data-sh="${i}:${p.s.indexOf(s)}">Share</button></div></div>`;
 }
 function metaLine(p) {
   const cfg = LG[L], yrs = p.y[0] === p.y[1] ? cfg.sl(p.y[0]) : `${cfg.sl(p.y[0])} to ${cfg.sl(p.y[1])}`;
+  if (p.team) return ["Franchise", yrs, `${p.g.toLocaleString()} games`].join(" · ");
   if (L === "mlb") return [p.t, yrs, p.pa ? `${p.pa.toLocaleString()} PA` : "", p.ip >= 10 ? `${p.ip.toLocaleString()} IP` : ""].filter(Boolean).join(" · ");
   return [p.t, p.pos, yrs, `${p.g.toLocaleString()} games`].filter(Boolean).join(" · ");
 }
@@ -461,7 +526,7 @@ function showPlayer(i) {
   $("pname").textContent = p.n; $("pmeta").textContent = metaLine(p);
   const good = p.s.filter(x => !x[2]), bad = p.s.filter(x => x[2]), top = good[0] || bad[0];
   $("stage").innerHTML = top ? ltHTML(p, top) :
-    `<div class="lt"><div class="bar"><span class="tag">${LG[L].tag}</span><span class="who">${esc(p.n)}</span></div><div class="main">No standalone distinctions are on file for this player. Use the query tool below.</div><div class="sub"></div></div>`;
+    `<div class="lt"><div class="bar"><span class="tag">${LG[L].tag}</span><span class="who">${esc(p.n)}</span></div><div class="main">No standalone distinctions are on file for this ${p.team ? "franchise" : "player"}. Use the query tool below.</div><div class="sub"></div></div>`;
   $("hint").innerHTML = good.length + bad.length ? `${good.length} ${good.length === 1 ? "distinction" : "distinctions"} and ${bad.length} ${bad.length === 1 ? "cautionary note" : "cautionary notes"} on file for ${esc(p.n)}.${good.length > 1 ? `<button id="next">Next distinction →</button>` : ""}` : "";
   renderList(); snap();
 }
@@ -472,7 +537,7 @@ function renderList() {
   const all = p.s.filter(x => !!x[2] === SHOWBAD), cap = matchMedia("(max-width:600px)").matches ? 5 : 10;
   const Lst = SHOWALL || all.length <= cap + 2 ? all : all.slice(0, cap);
   $("tgood").setAttribute("aria-pressed", !SHOWBAD); $("tbad").setAttribute("aria-pressed", SHOWBAD);
-  $("plist").innerHTML = Lst.length ? Lst.map(x => `<div class="card${x[2] ? " bad" : ""}${SEL.kind === "p" && SEL.ids.includes(p.s.indexOf(x)) ? " on" : ""}"><div class="cond">${esc(x[0])}</div><label class="pick"><input type="checkbox" data-sp="${p.s.indexOf(x)}"${SEL.kind === "p" && SEL.ids.includes(p.s.indexOf(x)) ? " checked" : ""}> Include in graphic</label><div class="foot"><span>${esc(x[1] || "")}</span><span><button class="gbtn" data-g="${s.cur}:${p.s.indexOf(x)}">Graphic</button> <button data-q="${s.cur}:${p.s.indexOf(x)}">See the list</button></span></div></div>`).join("")
+  $("plist").innerHTML = Lst.length ? Lst.map(x => `<div class="card${x[2] ? " bad" : ""}${SEL.kind === "p" && SEL.ids.includes(p.s.indexOf(x)) ? " on" : ""}"><div class="cond">${esc(x[0])}</div><label class="pick"><input type="checkbox" data-sp="${p.s.indexOf(x)}"${SEL.kind === "p" && SEL.ids.includes(p.s.indexOf(x)) ? " checked" : ""}> Include in graphic</label><div class="foot"><span>${esc(x[1] || "")}</span><span><button class="gbtn" data-sh="${s.cur}:${p.s.indexOf(x)}">Share</button> <button class="gbtn" data-g="${s.cur}:${p.s.indexOf(x)}">Graphic</button> <button data-q="${s.cur}:${p.s.indexOf(x)}">See the list</button></span></div></div>`).join("")
     : `<p class="empty">${SHOWBAD ? "No cautionary notes on file." : "No distinctions on file."}</p>`;
   if (Lst.length < all.length) $("plist").insertAdjacentHTML("afterend", `<button class="more" id="more">Show all ${all.length}</button>`);
 }
@@ -488,14 +553,17 @@ function suggest() {
 $("q").addEventListener("input", suggest);
 $("findf").addEventListener("submit", e => { e.preventDefault(); const b = $("sug").querySelector("button"); if (b) pick(+b.dataset.p); });
 $("sug").addEventListener("click", e => { const b = e.target.closest("button"); if (b) pick(+b.dataset.p); });
-function pick(i) { $("sug").innerHTML = ""; $("q").value = st().meta.players[i].n; showPlayer(i); }
-$("rand").addEventListener("click", () => { const s = st(); if (!s?.meta) return; const pool = s.order.slice(0, 900).filter(i => s.meta.players[i].s.length >= 6); pick(pool[Math.floor(Math.random() * pool.length)]); });
+function pick(i) { $("sug").innerHTML = ""; $("q").value = st().meta.players[i].n; showPlayer(i); setHash(linkPlayer(L, st().meta.players[i])); }
+$("rand").addEventListener("click", () => { const s = st(); if (!s?.meta) return; const pool = s.order.slice(0, 900).filter(i => !s.meta.players[i].team && s.meta.players[i].s.length >= 6); pick(pool[Math.floor(Math.random() * pool.length)]); });
 document.addEventListener("click", e => {
   if (!e.target.closest("#findf")) $("sug").innerHTML = "";
   const b = e.target.closest("[data-q]");
   if (b) { const [i, k] = b.dataset.q.split(":").map(Number); loadSpec(st().meta.players[i].s[k][3]); runQ(); $("builder").scrollIntoView({behavior: "smooth", block: "start"}); }
   const g = e.target.closest("[data-g]");
   if (g) { const [i, k] = g.dataset.g.split(":").map(Number); const p = st().meta.players[i]; statGfx(L, p, p.s[k]); }
+  const sh = e.target.closest("[data-sh]");
+  if (sh) { const [i, k] = sh.dataset.sh.split(":").map(Number); const p = st().meta.players[i]; share(linkPlayer(L, p, p.s[k]), p.n); }
+  if (e.target.id === "pshare") { const p = st().meta.players[st().cur]; share(linkPlayer(L, p), p.n); }
   if (e.target.id === "next") { const s = st(), p = s.meta.players[s.cur], g = p.s.filter(x => !x[2]); if (g.length) { ROT = (ROT + 1) % g.length; $("stage").innerHTML = ltHTML(p, g[ROT]); } }
 });
 $("tgood").addEventListener("click", () => { SHOWBAD = false; SHOWALL = false; renderList(); });
@@ -523,11 +591,14 @@ function fillStats() {
   $("slotw").style.display = sl ? "" : "none";
   if (sl) { $("slotl").textContent = sl[0]; $("slot").innerHTML = opts(sl[1], role === "B" ? "Any spot" : "Either"); } else $("slot").innerHTML = `<option value=""></option>`;
   $("gsw").style.display = role === "P" ? "" : "none";
+  const isT = isTeamRole(role);
+  $("win").options[0].hidden = isT; if (isT && $("win").value === "first") $("win").value = "sfirst";
+  $("agew").style.display = cfg.age && !isT ? "" : "none";
   syncN();
 }
 function syncN() {
   $("nwrap").style.display = /first/.test($("win").value) ? "" : "none";
-  $("agevw").style.display = LG[L].age && $("agem").value ? "" : "none";
+  $("agevw").style.display = LG[L].age && !isTeamRole($("role").value) && $("agem").value ? "" : "none";
   const u = $("role").value === "P" ? "appearances" : "games";
   $("win").options[0].text = `First N career ${u}`; $("win").options[1].text = `First N ${u} of a season`;
 }
@@ -557,7 +628,7 @@ function readSpec() {
     opp: $("opp").value, home: $("home").value, month: $("month").value, dow: $("dow").value,
     slot: cfg.slot[role] ? $("slot").value : "", gs: role === "P" && $("gs").checked ? 1 : 0,
     from: +$("from").value, to: +$("to").value, conds: []};
-  const am = cfg.age ? $("agem").value : "", av = +$("agev").value;
+  const am = cfg.age && !isTeamRole(role) ? $("agem").value : "", av = +$("agev").value;
   if (am === "lt") sp.agelt = av; if (am === "le") sp.sagele = av; if (am === "ge") sp.sagege = av;
   [1, 2, 3].forEach(k => { const s = $("c" + k + "s").value; const v = parseVal(s, $("c" + k + "v").value);
     if (s && v != null) { const op = $("c" + k + "o").value === "≤" ? "<=" : ">=";
@@ -571,7 +642,7 @@ function describe(sp) {
   const c = sp.conds.map(x => x[1] === ">=" ? (RATE.has(x[0]) ? `${fmt(x[0], x[2])}+ ${nm(x[0])}` : `${fmt(x[0], x[2])}+ ${nm(x[0])}`)
     : RATE.has(x[0]) ? `${nm(x[0])} of ${fmt(x[0], x[2])} or lower` : +x[2] === 0 ? `0 ${nm(x[0])}` : `${fmt(x[0], x[2])} or fewer ${nm(x[0])}`).join(" and ") || "Everyone";
   const unit = role === "P" && +sp.gs ? "starts" : role === "P" ? "appearances" : "games";
-  const w = {career: "in a career", season: "in a single season", game: role === "P" && +sp.gs ? "in a single start" : "in a single game",
+  const w = {career: isTeamRole(role) ? "in all games" : "in a career", season: "in a single season", game: role === "P" && +sp.gs ? "in a single start" : "in a single game",
     first: sp.perseason ? `in the first ${sp.N} ${unit} of a season` : `in his first ${sp.N} career ${unit}`}[sp.window];
   const f = [];
   if (sp.opp) f.push(`vs. the ${st().nick[sp.opp]}`);
@@ -600,7 +671,7 @@ function colsFor(sp) {
 }
 function table(sp, rows) {
   const s = st(), cols = colsFor(sp), cs = new Set(sp.conds.map(c => c[0]));
-  const head = `<tr><th>#</th><th>Player</th><th>When</th>${cols.map(c => `<th class="${cs.has(c) ? "hl" : ""}">${esc(HEAD[c] || c)}</th>`).join("")}</tr>`;
+  const head = `<tr><th>#</th><th>${isTeamRole(sp.role) ? "Team" : "Player"}</th><th>When</th>${cols.map(c => `<th class="${cs.has(c) ? "hl" : ""}">${esc(HEAD[c] || c)}</th>`).join("")}</tr>`;
   const body = rows.map((r, k) => `<tr><td>${k + 1}</td><td><button data-p2="${r.p}">${esc(s.meta.players[r.p].n)}</button></td><td>${esc(when(sp, r))}</td>${cols.map(c => `<td class="${cs.has(c) ? "hl" : ""}">${fmt(c, Engine.stat(sp.role, r, c))}</td>`).join("")}</tr>`).join("");
   return `<div class="scroll"><table>${head}${body}</table></div>`;
 }
@@ -611,16 +682,19 @@ function runQ() {
   PENDING = false;
   const sp = readSpec(), t0 = performance.now(), r = s.eng.run(sp), ms = Math.round(performance.now() - t0);
   const n = r.hits.length, shown = r.hits.slice(0, 150);
-  const unit = sp.window === "game" ? "games" : sp.window === "season" || sp.perseason ? "seasons" : "players";
-  let h = `<h3>${esc(describe(sp))}</h3><p class="count"><b>${n.toLocaleString()}</b> ${n === 1 ? unit.replace(/s$/, "") : unit} out of ${r.total.toLocaleString()} checked${n > 150 ? " · showing the top 150" : ""}</p>`;
-  h += n ? table(sp, shown) : `<p class="empty">No player meets these criteria. The closest performances are listed below.</p>`;
+  const unit = sp.window === "game" ? "games" : sp.window === "season" || sp.perseason ? "seasons" : isTeamRole(sp.role) ? "teams" : "players";
+  LASTSPEC = sp;
+  let h = `<h3>${esc(describe(sp))}</h3><p class="count"><b>${n.toLocaleString()}</b> ${n === 1 ? unit.replace(/s$/, "") : unit} out of ${r.total.toLocaleString()} checked${n > 150 ? " · showing the top 150" : ""} <button class="shr" id="qshare">Share this query</button></p>`;
+  h += n ? table(sp, shown) : `<p class="empty">No ${isTeamRole(sp.role) ? "team" : "player"} meets these criteria. The closest performances are listed below.</p>`;
   if (n <= 5 && r.near.length) h += `<div class="near"><h4>Closest performances</h4>${table(sp, r.near)}</div>`;
   $("res").innerHTML = h; $("status").textContent = `Searched in ${ms} ms`; $("prog").style.display = "none";
   LASTROWS = shown.map((x, k) => ({"#": k + 1, Player: s.meta.players[x.p].n, When: when(sp, x)}));
   snap();
 }
-$("run").addEventListener("click", runQ);
-$("res").addEventListener("click", e => { const b = e.target.closest("[data-p2]"); if (b) { pick(+b.dataset.p2); window.scrollTo({top: 0, behavior: "smooth"}); } });
+let LASTSPEC = null;
+$("run").addEventListener("click", () => { runQ(); if (LASTSPEC) setHash(linkQuery(L, LASTSPEC)); });
+$("res").addEventListener("click", e => { if (e.target.id === "qshare" && LASTSPEC) share(linkQuery(L, LASTSPEC), "Record book query"); });
+$("res").addEventListener("click", e => { const b = e.target.closest("[data-p2]"); if (b) { pick(+b.dataset.p2); $("player").scrollIntoView({behavior: "smooth", block: "start"}); } });
 addEventListener("claude:export", e => e.detail.setRows("#res table", LASTROWS));
 
 
@@ -673,7 +747,13 @@ function sugHTML(s, q, role) {
   for (const i of s.order) { const p = s.meta.players[i]; if (p.k.includes(q) && hasRole(p, role)) { out.push(i); if (out.length >= 8) break; } }
   return out.map((i, k) => { const p = s.meta.players[i]; return `<li><button type="button" data-p="${i}" class="${k ? "" : "on"}"><span>${esc(p.n)}</span><small>${esc([p.t, p.pos].filter(Boolean).join(" "))} · ${esc(LG[L].sl(p.y[0]))}–${esc(LG[L].sl(p.y[1]))}</small></button></li>`; }).join("");
 }
-function hasRole(p, role) { if (L !== "mlb" || !role) return true; return role === "B" ? p.pa > 0 : p.ip > 0; }
+function hasRole(p, role) {
+  if (!role) return true;
+  if (isTeamRole(role)) return !!p.team;
+  if (p.team) return false;
+  return L !== "mlb" || (role === "B" ? p.pa > 0 : p.ip > 0);
+}
+const disp = p => p.team ? "the " + p.n : p.n;
 function warRole() { return LG[L].roles.length > 1 ? $("wrole").value : LG[L].roles[0][0]; }
 function attachSug(inp, ul, side) {
   inp.addEventListener("input", () => { WSEL[side] = -1; ul.innerHTML = st()?.meta ? sugHTML(st(), inp.value, warRole()) : ""; });
@@ -689,37 +769,39 @@ function warDefaults() {
   setWar("a", findPlayer(d[0], role)); setWar("b", findPlayer(d[1], role));
 }
 $("wrole").addEventListener("change", () => { warDefaults(); $("wres").innerHTML = ""; });
-$("wform").addEventListener("submit", e => { e.preventDefault(); runWar(); });
+$("wform").addEventListener("submit", e => { e.preventDefault(); runWar(); if (LASTWAR) setHash(linkWar(L, LASTWAR.role, LASTWAR.pa, LASTWAR.pb)); });
 function runWar() {
   const s = st(), cfg = LG[L];
   if (!s?.eng) { $("wres").innerHTML = `<p class="empty">The game logs are still loading. The analysis will run when they are ready.</p>`; WARPENDING = true; return; }
   WARPENDING = false;
   for (const side of ["a", "b"]) if (WSEL[side] < 0) { const v = $("w" + side).value.trim(); if (v) { const h = sugHTML(s, v, warRole()).match(/data-p="(\d+)"/); if (h) setWar(side, +h[1]); } }
   const a = WSEL.a, b = WSEL.b, role = warRole();
-  if (a < 0 || b < 0) { $("wres").innerHTML = `<p class="empty">Select both players to proceed.</p>`; return; }
-  if (a === b) { $("wres").innerHTML = `<p class="empty">A player cannot be compared with himself. Select two different players.</p>`; return; }
+  const isT = isTeamRole(role);
+  if (a < 0 || b < 0) { $("wres").innerHTML = `<p class="empty">Select both ${isT ? "teams" : "players"} to proceed.</p>`; return; }
+  if (a === b) { $("wres").innerHTML = `<p class="empty">${isT ? "A team cannot be compared with itself. Select two different teams." : "A player cannot be compared with himself. Select two different players."}</p>`; return; }
   const pa = s.meta.players[a], pb = s.meta.players[b];
   const ctx = {since: cfg.since, sl: cfg.sl, team: i => s.nick[s.meta.teams[i][0]],
-    month: m => (L === "mlb" && m === 4 ? "March/April" : MONTHS[m]), firstNok: pa.d >= 2000 && pb.d >= 2000, minG: L === "nfl" ? 1 : 2};
+    month: m => (L === "mlb" && m === 4 ? "March/April" : MONTHS[m]), firstNok: !isT && pa.d >= 2000 && pb.d >= 2000, minG: L === "nfl" ? 1 : 2};
   const r = StatWar.war(s.eng, role, a, b, ctx);
   const posName = L === "mlb" ? (role === "B" ? "batting" : "pitching") : "";
   if (r.none) { $("wres").innerHTML = `<p class="empty">No ${posName} record is on file for ${esc(r.none === "a" ? pa.n : pb.n)}.</p>`; return; }
-  const name = t => t.replace(/\{A\}/g, `<b>${esc(pa.n)}</b>`).replace(/\{B\}/g, esc(pb.n));
+  const name = t => t.replace(/\{A\}/g, `<b>${esc(disp(pa))}</b>`).replace(/\{B\}/g, esc(disp(pb)));
   if (SEL.kind === "w") selClear();
   LASTWAR = {lg: L, role, a, b, r, pa, pb};
   track("stat_war", {league: L, winner: pa.n, loser: pb.n});
-  let h = `<h3>The case for ${esc(pa.n)} over ${esc(pb.n)}</h3>`;
+  let h = `<h3>The case for ${esc(disp(pa))} over ${esc(disp(pb))}</h3>`;
   if (!r.findings.length) { $("wres").innerHTML = h + `<p class="verdict">No supporting evidence was located in the available record.</p>`; return; }
-  h += `<p class="verdict">A review of both players' regular-season records ${esc(cfg.since)} identified <b>${r.wins.toLocaleString()}</b> statistical categories in which ${esc(pa.n)} outperformed ${esc(pb.n)}. The most significant findings are presented below.</p>`;
-  h += `<div class="wbtns"><button id="wcmp">Comparison graphic: key findings</button><button id="wcar">Comparison graphic: career totals</button></div>`;
+  h += `<p class="verdict">A review of both ${isT ? "franchises'" : "players'"} regular-season records ${esc(cfg.since)} identified <b>${r.wins.toLocaleString()}</b> statistical categories in which ${esc(disp(pa))} outperformed ${esc(disp(pb))}. The most significant findings are presented below.</p>`;
+  h += `<div class="wbtns"><button id="wcmp">Comparison graphic: key findings</button><button id="wcar">Comparison graphic: ${isT ? "all-time totals" : "career totals"}</button><button id="wshare">Share this case</button></div>`;
   h += `<ol class="finds">${r.findings.map((f, k) => `<li><span class="n">${k + 1}</span><span class="t">${name(esc(f.text).replace(/\{A\}/g, "{A}"))}</span><button data-w="${k}">Graphic</button><label class="pick k"><input type="checkbox" data-sw="${k}"> Include in graphic</label><span class="k">${esc(f.stat)} · ${esc(f.label)} · ${f.games[0]} games vs. ${f.games[1]} games</span></li>`).join("")}</ol>`;
   $("wres").innerHTML = h;
 }
-const plateSub = p => [p.t, p.pos].filter(Boolean).join(" · ");
+const plateSub = p => p.team ? "Franchise" : [p.t, p.pos].filter(Boolean).join(" · ");
 $("wres").addEventListener("click", e => {
   const W_ = LASTWAR; if (!W_) return;
   const lg = W_.lg, A = {name: W_.pa.n, sub: plateSub(W_.pa)}, B = {name: W_.pb.n, sub: plateSub(W_.pb)};
   const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "wshare") { share(linkWar(lg, W_.role, W_.pa, W_.pb), `${W_.pa.n} vs. ${W_.pb.n}`); return; }
   if (b.dataset.w != null) {
     const f = W_.r.findings[+b.dataset.w];
     openGfx("duel", {title: f.title, sub: f.phrase, stat: f.stat, pill: f.min || ("Regular season " + LG[lg].since + " · " + SRC[lg]),
@@ -787,10 +869,142 @@ $("sgo").addEventListener("click", () => {
   loadSpec(SOTD.x[3]); runQ(); $("builder").scrollIntoView({behavior: "smooth", block: "start"});
 });
 
+
+// ---------------- links and sharing ----------------
+const slug = x => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const hkey = t => hash(t).toString(36);
+const b64u = x => btoa(unescape(encodeURIComponent(x))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = x => decodeURIComponent(escape(atob(x.replace(/-/g, "+").replace(/_/g, "/"))));
+const linkPlayer = (lg, p, x) => `#${lg}/p/${encodeURIComponent(p.id)}/${slug(p.n)}${x ? "/s/" + hkey(x[0]) : ""}`;
+const linkWar = (lg, role, pa, pb) => `#${lg}/war/${role}/${encodeURIComponent(pa.id)}/${encodeURIComponent(pb.id)}/${slug(pa.n)}-vs-${slug(pb.n)}`;
+const linkQuery = (lg, sp) => `#${lg}/q/${b64u(JSON.stringify(sp))}`;
+const fullUrl = h => location.origin + location.pathname + h;
+function setHash(h) { try { history.replaceState(null, "", h); } catch (e) {} }
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => (t.hidden = true), 2800); }
+async function share(h, title, text) {
+  const url = fullUrl(h); track("share", {league: L, item: title});
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    try { await navigator.share(Object.assign({title: title + " · Statistically Speaking", url}, text ? {text} : {})); return; } catch (e) { if (e.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(text ? text + "\n" + url : url); toast(text ? "Result copied to clipboard" : "Link copied to clipboard"); }
+  catch (e) { toast(url); }
+}
+function parseRoute(h) {
+  h = (h || "").replace(/^#/, "");
+  if (h === "real-or-fake") return {lg: null, view: "rof", args: []};
+  const parts = h.split("/"), lg = LG[parts[0]] ? parts[0] : null;
+  return {lg, view: lg ? (parts[1] || "") : "", args: parts.slice(2).map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } })};
+}
+function applyRoute(r, phase) {
+  if (!r || !r.view) return;
+  const s = st(), byId = id => s.meta.players.findIndex(p => p.id === id), go2 = id => $(id).scrollIntoView({behavior: "smooth", block: "start"});
+  if (phase === "meta") {
+    if (r.view === "p") {
+      const i = byId(r.args[0]); if (i < 0) return;
+      showPlayer(i); $("q").value = s.meta.players[i].n;
+      if (r.args[2] === "s" && r.args[3]) { const p = s.meta.players[i], x = p.s.find(x => hkey(x[0]) === r.args[3]); if (x) $("stage").innerHTML = ltHTML(p, x); }
+      if (r.args[2] !== "s") setTimeout(() => go2("player"), 50);
+    } else if (r.view === "war") {
+      if (LG[L].roles.some(x => x[0] === r.args[0])) $("wrole").value = r.args[0];
+      const a = byId(r.args[1]), b = byId(r.args[2]); if (a >= 0) setWar("a", a); if (b >= 0) setWar("b", b);
+    } else if (r.view === "q") { try { loadSpec(JSON.parse(unb64u(r.args[0] || ""))); } catch (e) {} }
+    else if (r.view === "tonight") setTimeout(() => go2("tonight"), 50);
+    else if (r.view === "rof") setTimeout(() => go2("rof"), 50);
+  } else {
+    if (r.view === "war") go2("war");
+    if (r.view === "q") go2("builder");
+  }
+}
+
+// ---------------- Tonight's Notes ----------------
+let SCHED = null, TALL = false;
+const loadSched = () => SCHED || (SCHED = fetch("schedule.json").then(r => r.ok ? r.json() : null).catch(() => null));
+const dkey = d => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+async function tonight() {
+  const lg = L, s = st(), box = $("tgames");
+  $("tshare").hidden = lg === "mlb";
+  if (lg === "mlb") { $("ttitle").textContent = "Tonight's Notes"; $("tsub").textContent = "Pregame notes are published for NBA and NFL games."; box.innerHTML = ""; return; }
+  const sc = await loadSched(); if (L !== lg) return;
+  const now = new Date(), games = ((sc && sc[lg]) || []).map(g => Object.assign({}, g, {d: new Date(g.t)}));
+  const up = games.filter(g => dkey(g.d) === dkey(now) || g.d > now);
+  if (!up.length) { $("ttitle").textContent = "Tonight's Notes"; $("tsub").textContent = "No games are scheduled in the next ten days."; box.innerHTML = ""; return; }
+  const day = dkey(up[0].d), list = up.filter(g => dkey(g.d) === day), isToday = day === dkey(now);
+  $("ttitle").textContent = isToday ? "Tonight's Notes" : "Next game day";
+  $("tsub").textContent = `${up[0].d.toLocaleDateString(undefined, {weekday: "long", month: "long", day: "numeric"})} · ${list.length} ${list.length === 1 ? "game" : "games"} · Pregame notes for every matchup.`;
+  const P = s.meta.players, cur = s.meta.seasons ? s.meta.seasons[1] : 0, teamByCode = {}, roster = {};
+  P.forEach((p, i) => { if (p.team) teamByCode[p.code] = i; else if (p.y[1] === cur && p.s.some(x => !x[2])) (roster[p.t] = roster[p.t] || []).push(i); });
+  for (const k in roster) roster[k].sort((a, b) => (P[b].s.length - P[a].s.length) || (P[b].g - P[a].g));
+  const note = i => { const p = P[i], k = p.s.findIndex(x => !x[2]); if (k < 0) return "";
+    return `<li><span><b>${esc(p.n)}</b>${p.team ? "" : ` <small>${esc(p.pos || "")}</small>`}: ${esc(p.s[k][0])}.${p.s[k][1] ? ` <span class="tc">${esc(p.s[k][1])}</span>` : ""}</span><span class="tb"><button class="gbtn" data-g="${i}:${k}">Graphic</button><button class="gbtn" data-q="${i}:${k}">See the list</button></span></li>`; };
+  const nick = c => s.nick[c] || c, shown = TALL ? list : list.slice(0, 4);
+  box.innerHTML = `<div class="tgrid">${shown.map(g => {
+    const notes = [];
+    for (const c of [g.a, g.h]) { if (teamByCode[c] != null) notes.push(note(teamByCode[c])); (roster[nick(c)] || []).slice(0, 2).forEach(i => notes.push(note(i))); }
+    return `<article class="tg"><header><h3>${esc(nick(g.a))} at ${esc(nick(g.h))}</h3><span>${g.d.toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"})}${g.w ? ` · Week ${g.w}` : ""}</span></header><ul>${notes.join("")}</ul></article>`;
+  }).join("")}</div>` + (list.length > shown.length ? `<button class="more" id="tmore">Show all ${list.length} games</button>` : "");
+}
+document.addEventListener("click", e => { if (e.target.id === "tmore") { TALL = true; tonight(); } if (e.target.id === "tshare") share(`#${L}/tonight`, "Tonight's Notes"); });
+
+// ---------------- Real or Fake? ----------------
+let ROF = null, ROFMEM = null;
+const FAKE_RE = [/^Only player since .+? with (\d[\d,]*)\+ /, /^Most .+: (\d[\d,]*)$/];
+function fakeOf(text, seed) {
+  for (const re of FAKE_RE) {
+    const m = text.match(re); if (!m) continue;
+    const raw = m[1], n = +raw.replace(/,/g, ""); if (!(n >= 3)) return null;
+    const n2 = n + Math.max(1, Math.round(n * (0.08 + (seed % 100) / 1000)));   // raised above the real record, so the claim is false
+    const f = raw.includes(",") ? n2.toLocaleString("en-US") : String(n2), at = m.index + m[0].lastIndexOf(raw);
+    return {text: text.slice(0, at) + f + text.slice(at + raw.length), real: raw};
+  }
+  return null;
+}
+const dayKey = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+function rofState() { try { const v = JSON.parse(localStorage.getItem("ss-rof") || "null"); if (v) return v; } catch (e) {} return ROFMEM || {}; }
+async function realOrFake() {
+  const key = dayKey(new Date()), items = [];
+  for (const lg of ["mlb", "nba", "nfl"]) {
+    const s = await ensureMeta(lg), P = s.meta.players, pool = [];
+    for (const i of s.order.slice(0, 500)) { const p = P[i]; if (p.team) continue; p.s.forEach((x, k) => { if (!x[2] && fakeOf(x[0], 0)) pool.push([i, k]); }); }
+    if (!pool.length) return;
+    const [i, k] = pool[hash(key + "|rof|" + lg) % pool.length]; items.push({lg, p: P[i], x: P[i].s[k]});
+  }
+  const fi = hash(key + "|rof-which") % 3; items[fi].fake = fakeOf(items[fi].x[0], hash(key + "|bump"));
+  ROF = {key, items, fi}; renderRof();
+}
+function renderRof() {
+  const R_ = ROF, st0 = rofState(), done = st0.date === R_.key ? st0 : null;
+  $("rmeta").textContent = new Date().toLocaleDateString(undefined, {weekday: "long", month: "long", day: "numeric"});
+  $("rcards").innerHTML = R_.items.map((it, j) => {
+    const text = j === R_.fi ? it.fake.text : it.x[0];
+    const foot = !done ? `<button data-rof="${j}">This one is fabricated</button>`
+      : j === R_.fi ? `<p class="rv fab"><b>Fabricated.</b> The actual figure is ${esc(it.fake.real)}.</p>`
+      : `<p class="rv ok"><b>Verified.</b> ${it.x[1] ? esc(it.x[1]) + ". " : ""}<a href="${linkPlayer(it.lg, it.p, it.x)}">View the record</a></p>`;
+    return `<div class="rc${done ? (j === R_.fi ? " isfake" : " isreal") : ""}${done && done.pick === j ? " picked" : ""}"><span class="rl">${LG[it.lg].name}</span><h3>${esc(it.p.n)}</h3><p>${esc(text)}.</p>${foot}</div>`;
+  }).join("");
+  $("rres").innerHTML = done ? `<p class="rsum"><b>${done.ok ? "Correct." : "Incorrect."}</b> ${done.ok ? "The fabricated statistic was identified." : "The fabricated statistic went undetected."}${done.streak > 1 ? ` Current streak: ${done.streak} days.` : ""} A new set is published daily.</p><button class="shr" id="rshare">Share result</button>` : "";
+  const first = $("rof").hidden;
+  $("rof").hidden = false;
+  if (first && location.hash === "#real-or-fake") setTimeout(() => $("rof").scrollIntoView({block: "start"}), 60);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-rof]");
+  if (b && ROF) {
+    const j = +b.dataset.rof, ok = j === ROF.fi, prev = rofState(), y = new Date(); y.setDate(y.getDate() - 1);
+    const streak = ok ? (prev.date === dayKey(y) && prev.ok ? (prev.streak || 1) + 1 : 1) : 0;
+    ROFMEM = {date: ROF.key, pick: j, ok, streak};
+    try { localStorage.setItem("ss-rof", JSON.stringify(ROFMEM)); } catch (err) {}
+    track("real_or_fake", {correct: ok}); renderRof();
+  }
+  if (e.target.id === "rshare" && ROF) {
+    const d = rofState(), label = new Date().toLocaleDateString(undefined, {month: "short", day: "numeric"});
+    share("#real-or-fake", "Real or Fake?", `Statistically Speaking · Real or Fake? (${label}): ${d.ok ? "identified the fabricated statistic" : "the fabricated statistic went undetected"}${d.streak > 1 ? `. Streak: ${d.streak} days` : ""}.`);
+  }
+});
+
 // ---------------- leagues ----------------
 function snap() { try { window.claude?.hot?.snapshot?.(() => ({lg: L, cur: st()?.cur, spec: st()?.eng ? readSpec() : null})); } catch (e) {} }
 const track = (event, params) => { try { window.dataLayer && window.dataLayer.push(Object.assign({event}, params)); } catch (e) {} };
-async function go(lg, saved) {
+async function go(lg, saved, route) {
   if (!LG[lg]) lg = "mlb";
   track("league_view", {league: lg, page_title: "Statistically Speaking: " + lg.toUpperCase()});
   L = lg; const cfg = LG[lg];
@@ -801,7 +1015,7 @@ async function go(lg, saved) {
   $("wres").innerHTML = ""; LASTWAR = null; WSEL.a = WSEL.b = -1; $("wa").value = ""; $("wb").value = ""; selClear();
   $("lgnote").textContent = cfg.note;
   $("stage").innerHTML = `<div class="lt"><div class="bar"><span class="tag">${cfg.tag}</span><span class="who">Please wait</span></div><div class="main">Loading the ${cfg.name} database…</div><div class="sub"></div></div>`;
-  $("hint").innerHTML = ""; $("pname").textContent = "—"; $("pmeta").textContent = ""; $("plist").innerHTML = "";
+  $("hint").innerHTML = ""; $("pname").textContent = "—"; $("pmeta").textContent = ""; $("plist").innerHTML = ""; $("tgames").innerHTML = ""; TALL = false;
   $("status").textContent = `Loading ${cfg.name} game logs…`; $("prog").style.display = ""; $("prog").firstChild.style.width = "0";
   let s;
   try { s = await ensure(lg); } catch (err) { if (L === lg) $("stage").querySelector(".main").textContent = "Couldn't load the player file: " + err.message; return; }
@@ -814,15 +1028,26 @@ async function go(lg, saved) {
   showPlayer(cur >= 0 ? cur : s.order[0]);
   const pend = PEND; PEND = null;
   loadSpec(pend || (saved && saved.lg === lg && saved.spec ? saved.spec : cfg.start));
+  tonight();
+  applyRoute(route, "meta");
   try { await s.engP; } catch (err) { if (L === lg) $("status").textContent = "Couldn't load game logs: " + err.message; return; }
   if (L !== lg) return;
   runQ(); runWar();
   if (pend) $("builder").scrollIntoView({behavior: "smooth", block: "start"});
+  applyRoute(route, "eng");
 }
-addEventListener("hashchange", () => go(location.hash.slice(1)));
+addEventListener("hashchange", async () => {
+  const r = parseRoute(location.hash);
+  if (r.lg && r.lg !== L) return go(r.lg, null, r);
+  if (!r.view) return;
+  const s = st(); if (!s?.meta) return;
+  applyRoute(r, "meta");
+  if (s.engP) { await s.engP; if (r.view === "war") runWar(); if (r.view === "q") runQ(); applyRoute(r, "eng"); }
+});
 $("credits").innerHTML = "MLB: The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at <a href=\"https://www.retrosheet.org\">www.retrosheet.org</a>. Play-by-play processed with the Chadwick tools; player register from Chadwick Baseball Bureau. NBA: ESPN box scores via the sportsdataverse / hoopR data releases. NFL: weekly player stats, schedules and player data from nflverse.";
 statOfDay().catch(() => {});
-const start = d => go((d && d.lg) || location.hash.slice(1) || "mlb", d);
+realOrFake().catch(() => {});
+const start = d => { const r = parseRoute(location.hash); go((d && d.lg) || r.lg || "mlb", d, r); };
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? null);
 }
 </script>

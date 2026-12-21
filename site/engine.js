@@ -11,6 +11,13 @@
          season: (y, m) => (m >= 9 ? y + 1 : y), month: m => m, ageRef: null },
     F: { off: 0, i16: ["PYD", "RYD", "REYD"], u8: ["opp", "home", "slotx", "CMP", "ATT", "PTD", "INT", "SK", "CAR", "RTD", "REC", "TGT", "RETD", "TKL", "DSK2", "DINT", "PD", "FF", "FUM"],
          season: (y, m) => (m >= 8 ? y : y - 1), month: m => (m === 2 ? 1 : m), ageRef: [9, 1] },
+    // franchise game logs (team mode)
+    TM: { off: 0, i16: [], u8: ["opp", "home", "slotx", "R", "RA", "W", "L", "H", "D2", "D3", "HR", "BB", "SO", "SB", "PSO", "HA", "ER", "OUT"],
+          season: (y, m) => y, month: m => Math.max(4, m), ageRef: null },
+    TN: { off: 0, i16: [], u8: ["opp", "home", "slotx", "PTS", "PA", "W", "L", "REB", "OREB", "AST", "STL", "BLK", "TOV", "FGM", "FGA", "3PM", "3PA", "FTM", "FTA"],
+          season: (y, m) => (m >= 9 ? y + 1 : y), month: m => m, ageRef: null },
+    TF: { off: 0, i16: ["PYD", "RYD"], u8: ["opp", "home", "slotx", "PF", "PA", "W", "L", "PTD", "RTD", "INT", "SK", "DSK2", "DINT", "FUM"],
+          season: (y, m) => (m >= 8 ? y : y - 1), month: m => (m === 2 ? 1 : m), ageRef: null },
   };
   const NOSUM = new Set(["opp", "home", "slotx"]);
   for (const k in ROLES) ROLES[k].sum = [...ROLES[k].i16, ...ROLES[k].u8].filter(c => !NOSUM.has(c) && !(k === "P" && false));
@@ -71,6 +78,23 @@
         case "PPG": return t.G ? t.PTS / t.G : 0;
         case "RPG": return t.G ? t.REB / t.G : 0;
         case "APG": return t.G ? t.AST / t.G : 0;
+      }
+    } else if (role === "TM") {
+      switch (s) {
+        case "2B": return t.D2; case "3B": return t.D3;
+        case "DIFF": return t.R - t.RA; case "WPCT": return t.G ? t.W / t.G : 0;
+        case "ERA": return t.OUT > 0 ? t.ER * 27 / t.OUT : 99;
+      }
+    } else if (role === "TN") {
+      switch (s) {
+        case "DIFF": return t.PTS - t.PA; case "WPCT": return t.G ? t.W / t.G : 0;
+        case "PPG": return t.G ? t.PTS / t.G : 0; case "FGP": return t.FGA > 0 ? t.FGM / t.FGA : 0;
+        case "3PP": return t["3PA"] > 0 ? t["3PM"] / t["3PA"] : 0;
+      }
+    } else if (role === "TF") {
+      switch (s) {
+        case "DIFF": return t.PF - t.PA; case "WPCT": return t.G ? t.W / t.G : 0;
+        case "PPG": return t.G ? t.PF / t.G : 0; case "DSK": return t.DSK2 / 2;
       }
     } else if (role === "F") {
       switch (s) {

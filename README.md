@@ -7,6 +7,10 @@ A deadpan record book of oddly specific MLB, NBA and NFL distinctions — the "o
 - **Query the record book:** define any split and threshold and list every qualifying player.
 - **Graphics:** broadcast-style PNGs of any stat, plus head-to-head and career comparison cards.
 - **Stat of the Day:** one completely useless stat, every day.
+- **Real or Fake?:** a daily game. Three statistics, one fabricated (a record raised just past the truth); identify the fabrication.
+- **Tonight's Notes:** a pregame packet of player and team distinctions for every NBA and NFL game on today's schedule.
+- **Team mode:** franchise distinctions, team-vs-team Stat War, and teams in the query tool.
+- **Shareable links:** every player, distinction, Stat War, query, Tonight's Notes and Real or Fake? has its own address.
 
 The site lives in `site/` and is served by GitHub Pages. It updates itself:
 
@@ -35,7 +39,7 @@ The site lives in `site/` and is served by GitHub Pages. It updates itself:
 - `pipeline/mlb.sh` — Retrosheet play-by-play → per-player game lines (Chadwick's `cwdaily`, source in `chadwick/`)
   → `mlb_gen.py` finds every split where a player stands alone → `mlb_render.py` writes the sentences →
   `mlb_export.py` packs the data for the page.
-- `pipeline/nbanfl.sh` — same idea for the NBA (`nbanfl_prep.py`, `nbanfl_gen.py nba`) and NFL (`… nfl`).
+- `pipeline/nbanfl.sh` — same idea for the NBA (`nbanfl_prep.py`, `nbanfl_gen.py nba`) and NFL (`… nfl`), plus team files (`team_gen.py`) and the upcoming schedule (`schedule.py`).
 - `site/engine.js` — the in-browser search engine; `pipeline/check.js` makes sure it agrees with the generator.
 
 ## Data credits

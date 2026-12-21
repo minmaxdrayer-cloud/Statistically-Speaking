@@ -2,7 +2,7 @@
 # Rebuild the MLB data from Retrosheet (via the Chadwick Bureau mirror on GitHub).
 # Usage: pipeline/mlb.sh            -> rebuild only if a newer season than the site has is available
 #        pipeline/mlb.sh --force    -> rebuild regardless
-# Run from the repository root. Writes site/players.txt, site/bat.txt, site/pit.txt.
+# Run from the repository root. Writes site/players.txt, site/bat.txt, site/pit.txt and the MLB team files.
 set -euo pipefail
 RAW=https://raw.githubusercontent.com/chadwickbureau/retrosheet/master/seasons
 REG=https://raw.githubusercontent.com/chadwickbureau/register/master/data
@@ -46,5 +46,6 @@ python pipeline/mlb_build_db.py
 python pipeline/mlb_gen.py
 python pipeline/mlb_render.py
 python pipeline/mlb_export.py
+python pipeline/team_gen.py mlb
 echo "$latest" > pipeline/mlb_season.txt
 echo "updated=true" >> "${GITHUB_OUTPUT:-/dev/null}"

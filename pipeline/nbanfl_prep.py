@@ -26,7 +26,7 @@ nm = d.sort_values("date").drop_duplicates("team_id", keep="last").set_index("te
 abbr = {i: n.split()[-1] if not n.endswith("Blazers") else "Trail Blazers" for i, n in nm.items()}
 abbr[3] = "Pelicans"; abbr[25] = "Thunder"; abbr[17] = "Nets"; abbr[30] = "Hornets"
 N = pd.DataFrame({
-    "pid": d.athlete_id.astype(str), "date": d.date, "season": d.season.astype(int), "gid": d.game_id.astype(str),
+    "pid": pd.to_numeric(d.athlete_id).astype("int64").astype(str), "date": d.date, "season": d.season.astype(int), "gid": d.game_id.astype(str),
     "opp": d.opponent_team_id.map(lambda x: f"T{x:02d}"), "team": d.team_id.map(lambda x: f"T{x:02d}"),
     "home": (d.home_away == "home").astype(int), "slotx": np.where(d.starter == True, 17, 18),
     "MIN": d.minutes.round().fillna(0), "PTS": d.points, "REB": d.rebounds, "OREB": d.offensive_rebounds, "AST": d.assists,
@@ -36,12 +36,14 @@ for c in N.columns[8:]: N[c] = N[c].fillna(0).astype("int32")
 N = N.drop_duplicates(["pid", "gid"]).sort_values(["date", "gid"]).reset_index(drop=True)
 first = N.groupby("pid").season.min()
 pl = d.sort_values("date").drop_duplicates("athlete_id", keep="last")
-NP = pd.DataFrame({"pid": pl.athlete_id.astype(str).values, "name": pl.athlete_display_name.values,
+NP = pd.DataFrame({"pid": pd.to_numeric(pl.athlete_id).astype("int64").astype(str).values, "name": pl.athlete_display_name.values,
                    "pos": pl.athlete_position_abbreviation.fillna("").values, "team": pl.team_id.map(abbr).values}).set_index("pid")
 NP["new"] = first.reindex(NP.index) >= 2003       # first seen after the first covered season
 NP["by"] = np.nan; NP["bm"] = np.nan; NP["bd"] = np.nan
 N.to_parquet("work/nba_games.parquet"); NP.to_pickle("work/nba_players.pkl")
 pd.to_pickle({f"T{k:02d}": v for k, v in abbr.items()}, "work/nba_teams.pkl")
+full = nm.to_dict(); full[3] = "New Orleans Pelicans"; full[25] = "Oklahoma City Thunder"; full[17] = "Brooklyn Nets"; full[30] = "Charlotte Hornets"
+pd.to_pickle({f"T{k:02d}": v for k, v in full.items()}, "work/nba_teams_full.pkl")
 print("NBA", N.shape, N.date.min().date(), N.date.max().date())
 for n, s in [("LeBron James", 2018), ("Stephen Curry", 2016), ("Kobe Bryant", 2006), ("Russell Westbrook", 2017)]:
     pid = NP.index[NP.name == n][0]; x = N[(N.pid == pid) & (N.season == s)]

@@ -60,7 +60,7 @@ for p in keep:
     d = int(x.mlb_played_first) if x is not None and not pd.isna(x.mlb_played_first) else 0
     t = tot.loc[p]
     if not isinstance(nm, str) or nm.strip() in ("", "nan nan"): nm = p
-    players.append({"n": nm, "b": b, "d": d, "pa": int(t.pa), "ip": int(t.out) // 3, "y": [int(t["first"].year), int(t["last"].year)],
+    players.append({"id": p, "n": nm, "b": b, "d": d, "pa": int(t.pa), "ip": int(t.out) // 3, "y": [int(t["first"].year), int(t["last"].year)],
                     "t": teams[mt.get(p, "NYA")][1] if mt.get(p) in teams else "", "s": stats.get(p, [])})
 meta = {"teams": [[t] + teams[t] for t in TEAMS], "players": players,
         "seasons": [int(g.date.dt.year.min()), int(g.date.dt.year.max())], "last": g.date.max().strftime("%Y-%m-%d")}
