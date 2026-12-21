@@ -50,3 +50,15 @@ The site lives in `site/` and is served by GitHub Pages. It updates itself:
   Chadwick tools are GPL-2.0 (see `chadwick/LICENSE`).
 - **NBA:** ESPN box scores via the sportsdataverse (hoopR) data releases.
 - **NFL:** nflverse player stats, schedules and player data.
+
+## Accounts and the Stat of the Day email (optional)
+
+Accounts keep a visitor's Real or Fake? record across devices and sign them up for a daily Stat of the Day email.
+Everything is off until it is configured; the site works the same without it.
+
+- `supabase/setup.sql` — run once in the Supabase SQL editor (accounts table, security rules, unsubscribe, delete-account).
+- `site/index.html` — set `SB_URL` and `SB_KEY` (the project URL and public anon key) to turn on the Sign in button.
+- `pipeline/send_sotd.js` — run by the nightly workflow after deploying; sends the day's stat through Resend, at most once a day.
+  Needs repository secrets `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `RESEND_API_KEY`.
+  Preview without sending: `node pipeline/send_sotd.js --dry-run email.html`.
+- `site/privacy.html` — privacy policy linked from the sign-up form and the footer.

@@ -57,7 +57,7 @@ button{cursor:pointer}
 .jump a{color:rgba(255,255,255,.78);text-decoration:none;padding:6px 0}
 .jump a:hover{color:#fff}
 @media(max-width:600px){.hero{padding:20px 0 28px}.stage{margin-top:22px}.lt .main{padding:12px 14px}.lt .sub{padding:7px 14px}.card .cond{font-size:18px}.card{padding:12px 14px}}
-@media(max-width:600px){html{scroll-padding-top:136px}.jump{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding-bottom:6px}.jump::-webkit-scrollbar{display:none}.jump a{flex:0 0 auto}.nav .wrap{gap:4px 10px}.brand{font-size:17px}.brand img{width:32px;height:32px}.lgs a{padding:8px 13px;font-size:16px}.jump{gap:2px 16px}}
+@media(max-width:600px){html{scroll-padding-top:136px}.jump{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding-bottom:6px}.jump::-webkit-scrollbar{display:none}.jump a{flex:0 0 auto}.jump a.acb{order:-1;margin-left:0}.nav .wrap{gap:4px 10px}.brand{font-size:17px}.brand img{width:32px;height:32px}.lgs a{padding:8px 13px;font-size:16px}.jump{gap:2px 16px}}
 .brand b{color:var(--gold)}
 .lgs{display:flex;gap:4px}
 .lgs a{color:#fff;text-decoration:none;font:700 18px Oswald,sans-serif;letter-spacing:1px;padding:10px 18px;border-radius:4px;min-height:44px;display:flex;align-items:center}
@@ -68,7 +68,7 @@ button{cursor:pointer}
   <div class="wrap">
     <a class="brand" href="#"><img src="img/logo-96.png" alt="" width="38" height="38"><span>Statistically <b>Speaking</b></span></a>
     <div class="lgs"><a href="#mlb" data-lg="mlb">MLB</a><a href="#nba" data-lg="nba">NBA</a><a href="#nfl" data-lg="nfl">NFL</a></div>
-    <div class="jump"><a href="#" data-j="rof">Real or Fake?</a><a href="#" data-j="tonight">Tonight's Notes</a><a href="#" data-j="player">Distinctions</a><a href="#" data-j="war">Stat War</a><a href="#" data-j="builder">Query the record book</a><a href="#" data-j="about">Methodology</a></div>
+    <div class="jump"><a href="#" data-j="rof">Real or Fake?</a><a href="#" data-j="tonight">Tonight's Notes</a><a href="#" data-j="player">Distinctions</a><a href="#" data-j="war">Stat War</a><a href="#" data-j="builder">Query the record book</a><a href="#" data-j="about">Methodology</a><a href="#" id="acctbtn" class="acb" hidden>Sign in</a></div>
   </div>
 </nav>
 
@@ -358,12 +358,40 @@ td button{background:none;border:0;padding:4px 0;color:inherit;text-decoration:u
     <p id="lgnote"></p>
   </div>
   <p id="credits"></p>
+  <p class="foot"><a href="privacy.html">Privacy policy</a></p>
 </footer>
 
 <style>
 .gfx{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:60;display:grid;place-items:center;padding:16px;overflow:auto}
 @media(max-width:600px){.gfx{place-items:start center;padding:12px}.gbox canvas{max-height:62vh}.gfmt button,.gbar button{padding:8px 12px;font-size:14px}}
 .gfx[hidden]{display:none}
+.jump a.acb{margin-left:auto;color:var(--gold);font-weight:700}
+.acct{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:65;display:grid;place-items:center;padding:16px;overflow:auto}
+.acct[hidden]{display:none}
+.abox{position:relative;width:min(460px,100%);background:var(--card);color:var(--ink);border-top:6px solid var(--gold);border-radius:6px;padding:26px 24px 22px;box-shadow:0 18px 50px rgba(0,0,0,.4)}
+.abox h2{font-size:30px;margin:0 0 6px}
+.ax{position:absolute;top:8px;right:10px;border:0;background:none;color:var(--mute);font-size:28px;line-height:1;width:44px;height:44px;cursor:pointer}
+.alede{margin:0 0 16px;color:var(--mute);line-height:1.5}
+.af{display:grid;gap:5px;margin-bottom:12px;font-size:14px;font-weight:600}
+.af input{font:inherit;font-weight:400;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+.ack{display:flex;gap:9px;align-items:center;margin:6px 0;font-size:15px}
+.ack input{width:18px;height:18px;accent-color:var(--band)}
+.ack.big{margin:14px 0;font-size:16px}
+.abtn{display:block;width:100%;margin-top:14px;border:0;border-radius:4px;background:var(--gold);color:#0c1a11;font:700 18px Oswald,sans-serif;letter-spacing:.5px;padding:12px;min-height:48px;cursor:pointer}
+.abtn:disabled{opacity:.6}
+.alinks{margin:14px 0 0;font-size:14px;color:var(--mute)}
+.alinks button{border:0;background:none;padding:6px 0;color:var(--ink);text-decoration:underline;font:inherit;cursor:pointer}
+.afine{margin:12px 0 0;font-size:12.5px;color:var(--mute);line-height:1.45}
+.afine a{color:inherit}
+.amsg{background:rgba(200,54,43,.12);border-left:4px solid var(--red);padding:9px 12px;border-radius:3px;font-size:14px;margin:0 0 14px}
+.astats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 6px}
+.astats div{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px;text-align:center}
+.astats b{display:block;font:700 28px Oswald,sans-serif}
+.astats span{font-size:12px;color:var(--mute)}
+.arow{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+.adel{border:0;background:none;color:var(--red);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:8px 0}
+.rsave{margin:10px 0 0;color:var(--mute);font-size:14.5px}
+.rsave button{border:0;background:none;padding:0;color:var(--ink);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .gbox{width:min(1100px,100%);display:grid;gap:12px}
 .gbox canvas{max-width:100%;max-height:70vh;width:auto;height:auto;display:block;margin:0 auto;border-radius:4px;background:#111}
 .gfmt{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
@@ -374,6 +402,7 @@ td button{background:none;border:0;padding:4px 0;color:inherit;text-decoration:u
 .gbar #gx{background:#fff}
 </style>
 <div class="toast" id="toast" hidden role="status"></div>
+<div class="acct" id="acct" hidden role="dialog" aria-modal="true" aria-labelledby="atitle"><div class="abox"><button class="ax" id="ax" aria-label="Close">×</button><div id="aview"></div></div></div>
 <div class="selbar" id="selbar" hidden role="region" aria-label="Selected stats"><span><b id="scount">0</b> selected <small>(up to 6)</small></span><button id="smake">Create graphic</button><button id="sclr">Clear selection</button></div>
 <div class="gfx" id="gfx" hidden role="dialog" aria-modal="true" aria-label="Graphic preview">
   <div class="gbox"><div class="gfmt" role="group" aria-label="Graphic size"><button data-f="wide" aria-pressed="true">Wide · 16:9</button><button data-f="square" aria-pressed="false">Square · 1:1</button><button data-f="story" aria-pressed="false">Story · 9:16</button></div>
@@ -981,6 +1010,14 @@ $("ttog").addEventListener("click", () => { const o = $("tbody").hidden; openTon
 document.addEventListener("click", e => { if (e.target.id === "tmore") { TALL = true; tonight(); } if (e.target.id === "tshare") share(`#${L}/tonight`, "Tonight's Notes"); });
 
 // ---------------- Real or Fake? ----------------
+// ---- account settings (used by Real or Fake? and the account panel further down) ----
+// Project URL and public "anon" key from Supabase > Project Settings > API. Both are meant to be public.
+// Leave them empty and the site runs exactly as before, with no account features.
+const SB_URL = "", SB_KEY = "";
+const SB_ON = !!(SB_URL && SB_KEY);
+const SB_LIB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js";
+const PCOLS = "id,email,sotd_email,rof_date,rof_pick,rof_ok,rof_streak,rof_best,rof_played,rof_correct";
+let SBP = null, USER = null, PROF = null, AVIEW = "signin", AMSG = "", AEMAIL = "";
 let ROF = null, ROFMEM = null;
 const FAKE_RE = [/^Only player since .+? with (\d[\d,]*)\+ /, /^Most .+: (\d[\d,]*)$/];
 function fakeOf(text, seed) {
@@ -1016,7 +1053,7 @@ function renderRof() {
       : `<p class="rv ok"><b>Verified.</b> ${it.x[1] ? esc(it.x[1]) + ". " : ""}<a href="${linkPlayer(it.lg, it.p, it.x)}">View the record</a></p>`;
     return `<div class="rc${done ? (j === R_.fi ? " isfake" : " isreal") : ""}${done && done.pick === j ? " picked" : ""}"><span class="rl">${LG[it.lg].name}</span><h3>${esc(it.p.n)}</h3><p>${esc(text)}.</p>${foot}</div>`;
   }).join("");
-  $("rres").innerHTML = done ? `<p class="rsum"><b>${done.ok ? "Correct." : "Incorrect."}</b> ${done.ok ? "The fabricated statistic was identified." : "The fabricated statistic went undetected."}${done.streak > 1 ? ` Current streak: ${done.streak} days.` : ""} A new set is published daily.</p><button class="shr" id="rshare">Share result</button>` : "";
+  $("rres").innerHTML = done ? `<p class="rsum"><b>${done.ok ? "Correct." : "Incorrect."}</b> ${done.ok ? "The fabricated statistic was identified." : "The fabricated statistic went undetected."}${done.streak > 1 ? ` Current streak: ${done.streak} days.` : ""} A new set is published daily.</p><button class="shr" id="rshare">Share result</button>${SB_ON && USER && PROF ? `<p class="rsave">Longest streak on record: ${PROF.rof_best || 0} ${PROF.rof_best === 1 ? "day" : "days"}. Fabrications identified: ${PROF.rof_correct || 0} of ${PROF.rof_played || 0}.</p>` : SB_ON ? `<p class="rsave">This streak is stored on this device only. <button id="rsave">Create a free account</button> to keep it permanently and receive the Stat of the Day by email.</p>` : ""}` : "";
   const first = $("rof").hidden;
   $("rof").hidden = false;
   if (first && location.hash === "#real-or-fake") setTimeout(() => $("rof").scrollIntoView({block: "start"}), 60);
@@ -1028,6 +1065,7 @@ document.addEventListener("click", e => {
     const streak = ok ? (prev.date === dayKey(y) && prev.ok ? (prev.streak || 1) + 1 : 1) : 0;
     ROFMEM = {date: ROF.key, pick: j, ok, streak};
     try { localStorage.setItem("ss-rof", JSON.stringify(ROFMEM)); } catch (err) {}
+    if (typeof saveRof === "function" && USER) saveRof(ROFMEM);
     track("real_or_fake", {correct: ok}); renderRof();
   }
   if (e.target.id === "rshare" && ROF) {
@@ -1072,6 +1110,7 @@ async function go(lg, saved, route) {
   applyRoute(route, "eng");
 }
 addEventListener("hashchange", async () => {
+  if (SB_ON && /^#(unsubscribe\/|access_token=|error)/.test(location.hash)) return acctFromUrl();
   const r = parseRoute(location.hash);
   if (r.lg && r.lg !== L) return go(r.lg, null, r);
   if (!r.view) return;
@@ -1082,7 +1121,176 @@ addEventListener("hashchange", async () => {
 $("credits").innerHTML = "MLB: The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at <a href=\"https://www.retrosheet.org\">www.retrosheet.org</a>. Play-by-play processed with the Chadwick tools; player register from Chadwick Baseball Bureau. NBA: ESPN box scores via the sportsdataverse / hoopR data releases. NFL: weekly player stats, schedules and player data from nflverse.";
 statOfDay().catch(() => {});
 realOrFake().catch(() => {});
-const start = d => { const r = parseRoute(location.hash); go((d && d.lg) || r.lg || "mlb", d, r); };
+
+// ---------------- accounts (optional; Supabase) ----------------
+function sb() {
+  if (!SBP) SBP = new Promise((ok, no) => {
+    const s = document.createElement("script"); s.src = SB_LIB;
+    s.onload = () => {
+      const c = window.supabase.createClient(SB_URL, SB_KEY, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit"}});
+      c.auth.onAuthStateChange((ev, session) => {
+        if (ev === "PASSWORD_RECOVERY") { AVIEW = "reset"; openAcct(); }
+        setTimeout(() => signedIn(session ? session.user : null), 0);
+      });
+      ok(c);
+    };
+    s.onerror = () => { SBP = null; no(new Error("The account service could not be reached. Try again in a moment.")); };
+    document.head.appendChild(s);
+  });
+  return SBP;
+}
+const remembered = () => { try { return localStorage.getItem("ss-acct") === "1"; } catch (e) { return false; } };
+const remember = v => { try { v ? localStorage.setItem("ss-acct", "1") : localStorage.removeItem("ss-acct"); } catch (e) {} };
+function dayBefore(k) { const [y, m, d] = k.split("-").map(Number), t = new Date(y, m - 1, d); t.setDate(t.getDate() - 1); return dayKey(t); }
+const dayNum = k => { const [y, m, d] = (k || "0-1-1").split("-").map(Number); return new Date(y, m - 1, d).getTime(); };
+async function signedIn(user) {
+  const was = USER && USER.id; USER = user; remember(!!user);
+  if (!user) { PROF = null; acctUI(); return; }
+  if (was === user.id && PROF) { acctUI(); return; }
+  try {
+    const c = await sb(), {data, error} = await c.from("profiles").select(PCOLS).eq("id", user.id).maybeSingle();
+    if (error) throw error;
+    PROF = data || {id: user.id, email: user.email, sotd_email: true, rof_streak: 0, rof_best: 0, rof_played: 0, rof_correct: 0};
+    await mergeStreak();
+  } catch (e) { PROF = PROF || {id: user.id, email: user.email, sotd_email: true, rof_streak: 0, rof_best: 0, rof_played: 0, rof_correct: 0}; }
+  acctUI();
+}
+// The account's record and this device's record are combined: the more recent day wins.
+async function mergeStreak() {
+  const loc = rofState(), P = PROF;
+  if (loc.date && dayNum(loc.date) > dayNum(P.rof_date)) {
+    const cont = loc.ok ? (P.rof_date === dayBefore(loc.date) && P.rof_ok ? (P.rof_streak || 0) + 1 : 1) : 0;
+    await saveRof({date: loc.date, pick: loc.pick, ok: loc.ok, streak: Math.max(cont, loc.ok ? loc.streak || 1 : 0)});
+  } else if (P.rof_date) {
+    ROFMEM = {date: P.rof_date, pick: P.rof_pick, ok: P.rof_ok, streak: P.rof_streak};
+    try { localStorage.setItem("ss-rof", JSON.stringify(ROFMEM)); } catch (e) {}
+  }
+  if (ROF) renderRof();
+}
+async function saveRof(r) {
+  if (!USER || !PROF || PROF.rof_date === r.date) return;
+  const upd = {rof_date: r.date, rof_pick: r.pick, rof_ok: r.ok, rof_streak: r.streak, rof_best: Math.max(PROF.rof_best || 0, r.streak),
+    rof_played: (PROF.rof_played || 0) + 1, rof_correct: (PROF.rof_correct || 0) + (r.ok ? 1 : 0)};
+  Object.assign(PROF, upd);
+  try { const c = await sb(); await c.from("profiles").update(upd).eq("id", USER.id); } catch (e) {}
+}
+function acctUI() {
+  const b = $("acctbtn"); if (!b) return;
+  b.hidden = !SB_ON; b.textContent = USER ? "Account" : "Sign in";
+  if (ROF) renderRof();
+  if (!$("acct").hidden) drawAcct();
+}
+function openAcct(view) {
+  if (view) AVIEW = view; AMSG = ""; $("acct").hidden = false; drawAcct();
+  sb().catch(e => { AMSG = e.message; drawAcct(); });
+}
+function closeAcct() { $("acct").hidden = true; }
+const field = (id, label, type, extra = "") => `<label class="af">${label}<input id="${id}" type="${type}" ${extra}></label>`;
+function drawAcct() {
+  const v = USER && !["reset", "msg"].includes(AVIEW) ? "account" : AVIEW, msg = AMSG ? `<p class="amsg" role="alert">${esc(AMSG)}</p>` : "";
+  let h = "";
+  if (v === "signin") h = `<h2 id="atitle">Sign in</h2><p class="alede">Accounts retain your Real or Fake? record across devices and deliver the Stat of the Day by email. Accounts are free and optional.</p>${msg}
+    <form id="aform" data-act="signin">${field("aemail", "Email", "email", `autocomplete="email" required value="${esc(AEMAIL)}"`)}${field("apass", "Password", "password", 'autocomplete="current-password" required')}
+    <button class="abtn" type="submit">Sign in</button></form>
+    <p class="alinks"><button data-av="forgot">Forgot your password?</button> · <button data-av="signup">Create a free account</button></p>`;
+  else if (v === "signup") h = `<h2 id="atitle">Create a free account</h2><p class="alede">Your Real or Fake? streak is recorded permanently and follows you to any device. The Stat of the Day arrives by email each morning, if you want it.</p>${msg}
+    <form id="aform" data-act="signup">${field("aemail", "Email", "email", `autocomplete="email" required value="${esc(AEMAIL)}"`)}${field("apass", "Password (8 characters or more)", "password", 'autocomplete="new-password" minlength="8" required')}
+    <label class="ack"><input id="asotd" type="checkbox" checked> Email me the Stat of the Day</label>
+    <label class="ack"><input id="aage" type="checkbox" required> I am 13 or older</label>
+    <button class="abtn" type="submit">Create account</button></form>
+    <p class="afine">By creating an account you agree to the <a href="privacy.html" target="_blank" rel="noopener">privacy policy</a>. Your email address is used for your account and the emails you choose. It is never sold or shared.</p>
+    <p class="alinks">Already registered? <button data-av="signin">Sign in</button></p>`;
+  else if (v === "forgot") h = `<h2 id="atitle">Reset your password</h2><p class="alede">Enter the address on the account. A reset link will be sent to it.</p>${msg}
+    <form id="aform" data-act="forgot">${field("aemail", "Email", "email", `autocomplete="email" required value="${esc(AEMAIL)}"`)}<button class="abtn" type="submit">Send reset link</button></form>
+    <p class="alinks"><button data-av="signin">Back to sign in</button></p>`;
+  else if (v === "reset") h = `<h2 id="atitle">Choose a new password</h2>${msg}
+    <form id="aform" data-act="reset">${field("apass", "New password (8 characters or more)", "password", 'autocomplete="new-password" minlength="8" required')}<button class="abtn" type="submit">Save password</button></form>`;
+  else if (v === "msg") h = `<h2 id="atitle">${esc(AMSG_T)}</h2><p class="alede">${esc(AMSG_B)}</p><button class="abtn" data-av="${USER ? "account" : "signin"}">${USER ? "Continue" : "Sign in"}</button>`;
+  else if (!USER) h = `<h2 id="atitle">Signing in…</h2>`;
+  else {
+    const P = PROF || {}, rec = P.rof_played ? `${P.rof_correct} of ${P.rof_played}` : "—";
+    h = `<h2 id="atitle">Your account</h2><p class="alede">Signed in as <b>${esc(USER.email || "")}</b>.</p>${msg}
+    <div class="astats"><div><b>${P.rof_date === dayKey(new Date()) || P.rof_date === dayBefore(dayKey(new Date())) ? P.rof_streak || 0 : 0}</b><span>Current streak</span></div><div><b>${P.rof_best || 0}</b><span>Longest streak</span></div><div><b>${rec}</b><span>Fabrications identified</span></div></div>
+    <label class="ack big"><input id="asotdt" type="checkbox" ${P.sotd_email ? "checked" : ""}> Email me the Stat of the Day</label>
+    <div class="arow"><button class="shr" id="aout">Sign out</button><button class="adel" id="adel">Delete account</button></div>`;
+  }
+  $("aview").innerHTML = h;
+  const f = $("aview").querySelector("input:not([type=checkbox])"); if (f && !/Mobi/.test(navigator.userAgent)) f.focus();
+}
+let AMSG_T = "", AMSG_B = "";
+function amsg(t, b) { AMSG_T = t; AMSG_B = b; AVIEW = "msg"; AMSG = ""; drawAcct(); }
+async function acctSubmit(act) {
+  const c = await sb(), email = $("aemail")?.value.trim(), pass = $("apass")?.value, btn = $("aview").querySelector(".abtn");
+  btn.disabled = true; AMSG = ""; if (email) AEMAIL = email;
+  try {
+    if (act === "signin") {
+      const {error} = await c.auth.signInWithPassword({email, password: pass});
+      if (error) throw new Error(/confirm/i.test(error.message) ? "This address has not been confirmed. Open the link in the confirmation email first." : /invalid/i.test(error.message) ? "The email or password is incorrect." : error.message);
+      AVIEW = "account"; track("login", {method: "email"});
+    } else if (act === "signup") {
+      const {data, error} = await c.auth.signUp({email, password: pass, options: {emailRedirectTo: location.origin + location.pathname, data: {sotd_email: $("asotd").checked}}});
+      if (error) throw new Error(/already/i.test(error.message) ? "An account with this address already exists. Sign in instead." : error.message);
+      track("sign_up", {method: "email", sotd: $("asotd").checked});
+      if (!data.session) return amsg("Confirmation required", `A confirmation link has been sent to ${email}. The account becomes active once the address is confirmed. Check the spam folder if it does not arrive within a few minutes.`);
+      AVIEW = "account";
+    } else if (act === "forgot") {
+      const {error} = await c.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+      if (error) throw error;
+      return amsg("Check your email", `If an account exists for ${email}, a reset link is on its way.`);
+    } else if (act === "reset") {
+      const {error} = await c.auth.updateUser({password: pass});
+      if (error) throw error;
+      return amsg("Password updated", "The new password is in effect.");
+    }
+  } catch (e) { AMSG = e.message || "Something went wrong. Try again."; }
+  drawAcct();
+}
+if (SB_ON) {
+  $("acctbtn").hidden = false;
+  $("acctbtn").addEventListener("click", e => { e.preventDefault(); openAcct(USER ? "account" : "signin"); });
+  $("acct").addEventListener("click", e => {
+    if (e.target.id === "acct" || e.target.closest("#ax")) return closeAcct();
+    const av = e.target.closest("[data-av]"); if (av) { AVIEW = av.dataset.av; AMSG = ""; drawAcct(); return; }
+    if (e.target.id === "aout") { sb().then(c => c.auth.signOut()).then(() => { AVIEW = "signin"; closeAcct(); toast("Signed out."); }); }
+    if (e.target.id === "adel" && confirm("Delete this account and its Real or Fake? record permanently? This cannot be undone.")) {
+      sb().then(async c => { const {error} = await c.rpc("delete_my_account"); if (error) { AMSG = error.message; drawAcct(); return; } await c.auth.signOut(); closeAcct(); toast("The account has been deleted."); });
+    }
+  });
+  $("acct").addEventListener("change", e => {
+    if (e.target.id === "asotdt" && USER) { const v = e.target.checked; PROF.sotd_email = v;
+      sb().then(c => c.from("profiles").update({sotd_email: v}).eq("id", USER.id)).then(r => toast(r && r.error ? "The change could not be saved." : v ? "The Stat of the Day will be emailed to you each morning." : "Stat of the Day emails have been stopped.")); }
+  });
+  $("acct").addEventListener("submit", e => { e.preventDefault(); acctSubmit(e.target.dataset.act); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && !$("acct").hidden) closeAcct(); });
+  document.addEventListener("click", e => { if (e.target.id === "rsave") openAcct("signup"); });
+}
+// Links that arrive from emails: confirmation, password reset, unsubscribe.
+async function acctFromUrl() {
+  const h = location.hash;
+  const un = h.match(/^#unsubscribe\/([0-9a-f-]{36})$/i);
+  if (un) {
+    setHash("#");
+    try { const c = await sb(), {data, error} = await c.rpc("unsubscribe", {token: un[1]}); if (error) throw error;
+      AVIEW = "msg"; $("acct").hidden = false;
+      amsg(data ? "Unsubscribed" : "Link not recognized", data ? "You will no longer receive the Stat of the Day by email. This decision has been entered into the record." : "This unsubscribe link is not valid. Sign in to change your email settings.");
+    } catch (e) { toast("The unsubscribe request could not be completed. Try the link again shortly."); }
+    return;
+  }
+  if (/(^|[#&])(access_token|error_description|error_code)=/.test(h)) {
+    const err = (h.match(/error_description=([^&]+)/) || [])[1], isRecovery = /type=recovery/.test(h), isSignup = /type=signup/.test(h);
+    try { const c = await sb(); await c.auth.getSession(); } catch (e) {}
+    setHash("#");
+    if (err) { $("acct").hidden = false; amsg("Link expired", decodeURIComponent(err.replace(/\+/g, " ")) + ". Request a new one by signing in or resetting your password."); }
+    else if (isRecovery) { AVIEW = "reset"; openAcct(); }
+    else if (isSignup) { $("acct").hidden = false; amsg("Account confirmed", "Your address has been verified. Real or Fake? results are now recorded to your account."); }
+    return;
+  }
+  if (remembered()) sb().then(c => c.auth.getSession()).catch(() => {});
+}
+const start = async d => {
+  if (SB_ON) await acctFromUrl().catch(() => {});
+  const r = parseRoute(location.hash); go((d && d.lg) || r.lg || "mlb", d, r);
+};
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? null);
 }
 </script>
