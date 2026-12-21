@@ -112,6 +112,15 @@
     return c[1] === ">=" ? x >= c[2] - 1e-9 : x <= c[2] + 1e-9;
   }
 
+  // exact "first N at-bats / plate appearances" for MLB hitters: one byte per plate appearance,
+  // in the same order as the hitter game rows (see pipeline/mlb_pa.py)
+  Engine.prototype.setPA = function (buf) {
+    const n = new DataView(buf).getUint32(0, true), pas = new Uint8Array(buf, 4, n), c = this.data.B;
+    const start = new Int32Array(c.n + 1);
+    for (let i = 0; i < c.n; i++) start[i + 1] = start[i] + c.PA[i];
+    if (start[c.n] !== n) return false;
+    this.pas = pas; this.paStart = start; return true;
+  };
   Engine.prototype.run = function (spec) {
     const role = spec.role, R = ROLES[role], c = this.data[role], P = this.players, off = R.off;
     const SUM = R.sum, cols = SUM.map(k => c[k]);
@@ -123,6 +132,8 @@
     const agelt = spec.agelt ? +spec.agelt : 0, sagele = spec.sagele ? +spec.sagele : 0, sagege = spec.sagege ? +spec.sagege : 0;
     const win = spec.window, N = +spec.N || 0, pers = !!spec.perseason;
     const newOnly = (win === "first" && !pers) || agelt > 0;
+    const unit = role === "B" && win === "first" && (spec.unit === "AB" || spec.unit === "PA") && this.pas ? spec.unit : null;
+    const pas = this.pas, pst = this.paStart;
     const conds = spec.conds || [];
     const acc = new Map(), games = [];
     for (let i = 0, n = c.n; i < n; i++) {
@@ -148,12 +159,30 @@
       let a = acc.get(key);
       if (!a) { a = { p, G: 0, y0: y, y1: y, season: (win === "season" || pers) ? y : 0, done: false }; for (const k of SUM) a[k] = 0; acc.set(key, a); }
       if (a.done) continue;
+      if (unit) {   // step through this game's plate appearances until the Nth at-bat / plate appearance
+        let used = 0;
+        for (let k = pst[i], e = pst[i + 1]; k < e && !a.done; k++) {
+          const b = pas[k], code = b & 15; used++;
+          a.PA++; a.RBI += b >> 4;
+          const isAB = code <= 5;
+          if (isAB) a.AB++;
+          if (code >= 2 && code <= 5) { a.H++; if (code === 3) a.D2++; else if (code === 4) a.D3++; else if (code === 5) a.HR++; }
+          else if (code === 1) a.SO++;
+          else if (code === 6 || code === 12) a.BB++;
+          else if (code === 7) a.HBP++;
+          else if (code === 8) a.SF++;
+          if ((unit === "PA" ? a.PA : a.AB) === N) a.done = true;
+        }
+        if (used) { a.G++; a.y1 = y; a.day = d; }
+        continue;
+      }
       for (let k = 0; k < SUM.length; k++) a[SUM[k]] += cols[k][i];
       a.G++; a.y1 = y; a.day = d;
       if (win === "first" && a.G === N) a.done = true;
     }
     let rows = win === "game" ? games : [...acc.values()];
     if (win === "first") rows = rows.filter(r => r.done);
+    if (unit) for (const r of rows) { r.R = NaN; r.SB = NaN; }   // not attributable to individual plate appearances
     const total = rows.length;
     for (const r of rows) { let m = 0; for (const cd of conds) if (test(role, r, cd)) m++; r.met = m; }
     const key0 = conds[0] ? conds[0] : ["G", ">=", 0];

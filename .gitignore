@@ -6,3 +6,4 @@ bin/
 nba/
 nfl/
 __pycache__/
+events/

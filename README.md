@@ -8,6 +8,7 @@ A deadpan record book of oddly specific MLB, NBA and NFL distinctions — the "o
 - **Graphics:** broadcast-style PNGs of any stat, plus head-to-head and career comparison cards.
 - **Stat of the Day:** one completely useless stat, every day.
 - **Real or Fake?:** a daily game. Three statistics, one fabricated (a record raised just past the truth); identify the fabrication.
+- **At-bat and plate-appearance windows (MLB hitters):** “first N” queries can count at-bats or plate appearances instead of games, from `site/pa.txt` (one byte per plate appearance, built by `pipeline/mlb_pa.py`).
 - **Tonight's Notes:** a pregame packet of player and team distinctions for every NBA and NFL game on today's schedule.
 - **Team mode:** franchise distinctions, team-vs-team Stat War, and teams in the query tool.
 - **Shareable links:** every player, distinction, Stat War, query, Tonight's Notes and Real or Fake? has its own address.

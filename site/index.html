@@ -57,7 +57,7 @@ button{cursor:pointer}
 .jump a{color:rgba(255,255,255,.78);text-decoration:none;padding:6px 0}
 .jump a:hover{color:#fff}
 @media(max-width:600px){.hero{padding:20px 0 28px}.stage{margin-top:22px}.lt .main{padding:12px 14px}.lt .sub{padding:7px 14px}.card .cond{font-size:18px}.card{padding:12px 14px}}
-@media(max-width:600px){html{scroll-padding-top:136px}.jump{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding-bottom:6px}.jump::-webkit-scrollbar{display:none}.nav .wrap{gap:4px 10px}.brand{font-size:17px}.brand img{width:32px;height:32px}.lgs a{padding:8px 13px;font-size:16px}.jump{gap:2px 16px}}
+@media(max-width:600px){html{scroll-padding-top:136px}.jump{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding-bottom:6px}.jump::-webkit-scrollbar{display:none}.jump a{flex:0 0 auto}.nav .wrap{gap:4px 10px}.brand{font-size:17px}.brand img{width:32px;height:32px}.lgs a{padding:8px 13px;font-size:16px}.jump{gap:2px 16px}}
 .brand b{color:var(--gold)}
 .lgs{display:flex;gap:4px}
 .lgs a{color:#fff;text-decoration:none;font:700 18px Oswald,sans-serif;letter-spacing:1px;padding:10px 18px;border-radius:4px;min-height:44px;display:flex;align-items:center}
@@ -158,7 +158,14 @@ button{cursor:pointer}
 .rc .rv a{color:inherit}
 .rsum{margin:16px 0 8px;font-size:17px}
 .shr{border:1px solid var(--line);background:none;color:var(--ink);border-radius:4px;padding:7px 12px;min-height:36px;font-weight:600;font-size:14px;vertical-align:middle}
-.ton{padding-top:32px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.ton{padding-top:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.ton[hidden]{display:none}
+.tbar{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--band);border-radius:4px;padding:10px 14px;min-height:48px;color:var(--ink);font:inherit;cursor:pointer}
+.tbar .tk{font-family:"Barlow Condensed",Oswald,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:18px}
+.tbar .tsum{color:var(--mute);font-size:15px;flex:1 1 200px;min-width:0}
+.tbar .tshow{font-weight:600;font-size:14px;white-space:nowrap}
+.tbar .tshow::after{content:" ▾"} .tbar[aria-expanded="true"] .tshow::after{content:" ▴"}
+#tbody{padding-top:18px}
 .thead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 20px;margin-bottom:14px}
 .ton h2{font-size:clamp(28px,4vw,40px)}
 .ton .thead p{margin:6px 0 0;color:var(--mute)}
@@ -185,8 +192,11 @@ button{cursor:pointer}
   </div>
 </section>
 <section class="ton wrap" id="tonight" aria-label="Tonight's Notes">
+  <button class="tbar" id="ttog" aria-expanded="false" aria-controls="tbody"><span class="tk">Tonight's Notes</span><span class="tsum" id="tsum">Loading the schedule…</span><span class="tshow" id="tshow">Show notes</span></button>
+  <div id="tbody" hidden>
   <div class="thead"><div><h2 id="ttitle">Tonight's Notes</h2><p id="tsub"></p></div><button class="shr" id="tshare">Share</button></div>
   <div id="tgames"></div>
+  </div>
 </section>
 
 <style>
@@ -312,7 +322,8 @@ td button{background:none;border:0;padding:4px 0;color:inherit;text-decoration:u
         <option value="season">Single season</option>
         <option value="career">Whole career</option>
         <option value="game">Single game</option></select></label>
-      <label id="nwrap">N games<input id="N" type="number" min="1" max="500" value="11"></label>
+      <label id="nwrap"><span id="nlab">N games</span><input id="N" type="number" min="1" max="2000" value="11"></label>
+      <label id="unitw">N counts<select id="unit"><option value="">Games</option><option value="AB">At-bats</option><option value="PA">Plate appearances</option></select></label>
       <label>Opponent<select id="opp"></select></label>
       <label>Home / road<select id="home"><option value="">Either</option><option value="1">Home</option><option value="0">Road</option></select></label>
       <label>Month<select id="month"></select></label>
@@ -393,7 +404,7 @@ const LG = {
     slot: {B: ["Batting order", [[1,"Leadoff"],[2,"2nd"],[3,"3rd"],[4,"Cleanup"],[5,"5th"],[6,"6th"],[7,"7th"],[8,"8th"],[9,"9th"]]]},
     age: true, star: "Aaron Judge", war: {B: ["Jeff Francoeur", "Albert Pujols"], P: ["Barry Zito", "Clayton Kershaw"], TM: ["Pittsburgh Pirates", "New York Yankees"]},
     start: {role: "B", window: "first", N: 11, opp: "BAL", conds: [["H", ">=", 17], ["RBI", ">=", 13]]},
-    note: "Regular-season games since 2000; MLB refreshes once a year, when Retrosheet releases the finished season. “First N career games” and “before turning X” stats only compare players who debuted in 2000 or later, so careers aren't cut off partway. Teams are counted by franchise (Expos with the Nationals, Florida with Miami, Oakland with the Athletics).",
+    note: "Regular-season games since 2000; MLB refreshes once a year, when Retrosheet releases the finished season. “First N career games” and “before turning X” stats only compare players who debuted in 2000 or later, so careers aren't cut off partway. Hitters' “first N” stats can also be counted in at-bats or plate appearances, taken plate by plate from the play-by-play; runs and stolen bases aren't tied to a single plate appearance, so those windows leave them out. Teams are counted by franchise (Expos with the Nationals, Florida with Miami, Oakland with the Athletics).",
   },
   nba: {
     name: "NBA", since: "since 2001-02", tag: "SINCE 2001-02",
@@ -433,6 +444,7 @@ const RATE = new Set(["AVG","OBP","SLG","OPS","ERA","WHIP","K9","FGP","3PP","FTP
 const isTeamRole = r => r === "TM" || r === "TN" || r === "TF";
 const ip = o => Math.floor(o / 3) + (o % 3 ? "." + (o % 3) : "");
 function fmt(s, v) {
+  if (typeof v === "number" && isNaN(v)) return "—";
   if (s === "OUT") return ip(v);
   if (s === "DSK2") return String(v / 2);
   if (RATE3.has(s)) return v.toFixed(3).replace(/^0/, "");
@@ -597,7 +609,13 @@ function fillStats() {
   syncN();
 }
 function syncN() {
-  $("nwrap").style.display = /first/.test($("win").value) ? "" : "none";
+  const first = /first/.test($("win").value), byPA = L === "mlb" && $("role").value === "B" && first;
+  $("nwrap").style.display = first ? "" : "none";
+  $("unitw").style.display = byPA ? "" : "none";
+  const un = byPA ? $("unit").value : "";
+  $("nlab").textContent = un === "AB" ? "N at-bats" : un === "PA" ? "N plate appearances" : "N games";
+  // runs and steals can't be pinned to a single plate appearance, so they drop out of at-bat / PA windows
+  for (const k of ["c1s", "c2s", "c3s"]) for (const o of $(k).options) if (o.value === "R" || o.value === "SB") { o.disabled = !!un; if (un && o.selected) $(k).value = k === "c1s" ? "H" : ""; }
   $("agevw").style.display = LG[L].age && !isTeamRole($("role").value) && $("agem").value ? "" : "none";
   const u = $("role").value === "P" ? "appearances" : "games";
   $("win").options[0].text = `First N career ${u}`; $("win").options[1].text = `First N ${u} of a season`;
@@ -605,11 +623,12 @@ function syncN() {
 $("role").addEventListener("change", fillStats);
 $("win").addEventListener("change", syncN);
 $("agem").addEventListener("change", syncN);
+$("unit").addEventListener("change", syncN);
 function loadSpec(sp) {
   const cfg = LG[L];
   $("role").value = sp.role; fillStats();
   $("win").value = sp.window === "first" ? (sp.perseason ? "sfirst" : "first") : sp.window;
-  $("N").value = sp.N || 10;
+  $("N").value = sp.N || 10; $("unit").value = sp.unit === "AB" || sp.unit === "PA" ? sp.unit : "";
   $("opp").value = sp.opp || ""; $("home").value = sp.home ?? ""; $("month").value = sp.month || ""; $("dow").value = sp.dow ?? "";
   $("slot").value = sp.slot || ""; $("gs").checked = !!+(sp.gs || 0);
   $("from").value = sp.from || cfg.seasons[0]; $("to").value = sp.to || cfg.seasons[1];
@@ -628,6 +647,7 @@ function readSpec() {
     opp: $("opp").value, home: $("home").value, month: $("month").value, dow: $("dow").value,
     slot: cfg.slot[role] ? $("slot").value : "", gs: role === "P" && $("gs").checked ? 1 : 0,
     from: +$("from").value, to: +$("to").value, conds: []};
+  if (L === "mlb" && role === "B" && w !== "season" && w !== "career" && w !== "game" && $("unit").value) sp.unit = $("unit").value;
   const am = cfg.age && !isTeamRole(role) ? $("agem").value : "", av = +$("agev").value;
   if (am === "lt") sp.agelt = av; if (am === "le") sp.sagele = av; if (am === "ge") sp.sagege = av;
   [1, 2, 3].forEach(k => { const s = $("c" + k + "s").value; const v = parseVal(s, $("c" + k + "v").value);
@@ -641,7 +661,7 @@ function describe(sp) {
   const cfg = LG[L], role = sp.role, nm = s => lower(role, s);
   const c = sp.conds.map(x => x[1] === ">=" ? (RATE.has(x[0]) ? `${fmt(x[0], x[2])}+ ${nm(x[0])}` : `${fmt(x[0], x[2])}+ ${nm(x[0])}`)
     : RATE.has(x[0]) ? `${nm(x[0])} of ${fmt(x[0], x[2])} or lower` : +x[2] === 0 ? `0 ${nm(x[0])}` : `${fmt(x[0], x[2])} or fewer ${nm(x[0])}`).join(" and ") || "Everyone";
-  const unit = role === "P" && +sp.gs ? "starts" : role === "P" ? "appearances" : "games";
+  const unit = sp.unit === "AB" ? "at-bats" : sp.unit === "PA" ? "plate appearances" : role === "P" && +sp.gs ? "starts" : role === "P" ? "appearances" : "games";
   const w = {career: isTeamRole(role) ? "in all games" : "in a career", season: "in a single season", game: role === "P" && +sp.gs ? "in a single start" : "in a single game",
     first: sp.perseason ? `in the first ${sp.N} ${unit} of a season` : `in his first ${sp.N} career ${unit}`}[sp.window];
   const f = [];
@@ -680,7 +700,14 @@ function runQ() {
   const s = st();
   if (!s?.eng) { $("status").textContent = "The game logs are still loading. The query will run when they are ready."; PENDING = true; return; }
   PENDING = false;
-  const sp = readSpec(), t0 = performance.now(), r = s.eng.run(sp), ms = Math.round(performance.now() - t0);
+  const sp0 = readSpec();
+  if (sp0.unit && !s.eng.pas) {
+    if (!s.paP) s.paP = load("pa.txt", 2519872, x => { $("prog").style.display = ""; $("prog").firstChild.style.width = Math.round(100 * x) + "%"; $("status").textContent = `Loading plate-by-plate logs… ${Math.round(100 * x)}%`; })
+      .then(b => { if (!s.eng.setPA(b)) throw new Error("plate appearances out of step"); }).catch(e => { s.paP = null; throw e; });
+    s.paP.then(() => runQ(), () => { $("status").textContent = "The plate-by-plate logs could not be loaded. Try again in a moment."; });
+    return;
+  }
+  const sp = sp0, t0 = performance.now(), r = s.eng.run(sp), ms = Math.round(performance.now() - t0);
   const n = r.hits.length, shown = r.hits.slice(0, 150);
   const unit = sp.window === "game" ? "games" : sp.window === "season" || sp.perseason ? "seasons" : isTeamRole(sp.role) ? "teams" : "players";
   LASTSPEC = sp;
@@ -908,7 +935,7 @@ function applyRoute(r, phase) {
       if (LG[L].roles.some(x => x[0] === r.args[0])) $("wrole").value = r.args[0];
       const a = byId(r.args[1]), b = byId(r.args[2]); if (a >= 0) setWar("a", a); if (b >= 0) setWar("b", b);
     } else if (r.view === "q") { try { loadSpec(JSON.parse(unb64u(r.args[0] || ""))); } catch (e) {} }
-    else if (r.view === "tonight") setTimeout(() => go2("tonight"), 50);
+    else if (r.view === "tonight") { openTonight(true); setTimeout(() => go2("tonight"), 50); }
     else if (r.view === "rof") setTimeout(() => go2("rof"), 50);
   } else {
     if (r.view === "war") go2("war");
@@ -923,13 +950,16 @@ const dkey = d => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 async function tonight() {
   const lg = L, s = st(), box = $("tgames");
   $("tshare").hidden = lg === "mlb";
-  if (lg === "mlb") { $("ttitle").textContent = "Tonight's Notes"; $("tsub").textContent = "Pregame notes are published for NBA and NFL games."; box.innerHTML = ""; return; }
+  $("tonight").hidden = lg === "mlb"; document.querySelector('[data-j="tonight"]').hidden = lg === "mlb";
+  if (lg === "mlb") { box.innerHTML = ""; return; }
   const sc = await loadSched(); if (L !== lg) return;
   const now = new Date(), games = ((sc && sc[lg]) || []).map(g => Object.assign({}, g, {d: new Date(g.t)}));
   const up = games.filter(g => dkey(g.d) === dkey(now) || g.d > now);
-  if (!up.length) { $("ttitle").textContent = "Tonight's Notes"; $("tsub").textContent = "No games are scheduled in the next ten days."; box.innerHTML = ""; return; }
+  if (!up.length) { $("ttitle").textContent = "Tonight's Notes"; $("tsub").textContent = "No games are scheduled in the next ten days."; $("tsum").textContent = "No games scheduled in the next ten days"; box.innerHTML = ""; return; }
   const day = dkey(up[0].d), list = up.filter(g => dkey(g.d) === day), isToday = day === dkey(now);
   $("ttitle").textContent = isToday ? "Tonight's Notes" : "Next game day";
+  { const nk = c => s.nick[c] || c, dd = up[0].d.toLocaleDateString(undefined, {weekday: "short", month: "short", day: "numeric"});
+    $("tsum").textContent = `${isToday ? "Tonight" : dd} · ${nk(list[0].a)} at ${nk(list[0].h)}${list.length > 1 ? ` + ${list.length - 1} more` : ""}`; }
   $("tsub").textContent = `${up[0].d.toLocaleDateString(undefined, {weekday: "long", month: "long", day: "numeric"})} · ${list.length} ${list.length === 1 ? "game" : "games"} · Pregame notes for every matchup.`;
   const P = s.meta.players, cur = s.meta.seasons ? s.meta.seasons[1] : 0, teamByCode = {}, roster = {};
   P.forEach((p, i) => { if (p.team) teamByCode[p.code] = i; else if (p.y[1] === cur && p.s.some(x => !x[2])) (roster[p.t] = roster[p.t] || []).push(i); });
@@ -943,6 +973,11 @@ async function tonight() {
     return `<article class="tg"><header><h3>${esc(nick(g.a))} at ${esc(nick(g.h))}</h3><span>${g.d.toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"})}${g.w ? ` · Week ${g.w}` : ""}</span></header><ul>${notes.join("")}</ul></article>`;
   }).join("")}</div>` + (list.length > shown.length ? `<button class="more" id="tmore">Show all ${list.length} games</button>` : "");
 }
+function openTonight(open) {
+  $("ttog").setAttribute("aria-expanded", open ? "true" : "false"); $("tbody").hidden = !open;
+  $("tshow").textContent = open ? "Hide notes" : "Show notes";
+}
+$("ttog").addEventListener("click", () => { const o = $("tbody").hidden; openTonight(o); if (o) track("tonight_open", {league: L}); });
 document.addEventListener("click", e => { if (e.target.id === "tmore") { TALL = true; tonight(); } if (e.target.id === "tshare") share(`#${L}/tonight`, "Tonight's Notes"); });
 
 // ---------------- Real or Fake? ----------------

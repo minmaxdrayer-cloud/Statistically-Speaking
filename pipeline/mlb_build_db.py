@@ -14,6 +14,20 @@ d["date"]=pd.to_datetime(d["date"],format="%Y%m%d")
 # franchise normalize
 fr={"MON":"WAS","FLO":"MIA","OAK":"ATH"}
 d["team"]=d["team"].replace(fr); d["opp"]=d["opp"].replace(fr)
+# A player can appear twice in one game (a two-way player who pitches and hits, e.g. Ohtani since 2022,
+# or a player who changed teams mid-suspended-game). Merge those into one row per player per game.
+key = ["gid", "pid"]
+dup = d.duplicated(key, keep=False)
+if dup.any():
+    D = d[dup].sort_values(key + ["B_PA"], ascending=[True, True, False])
+    flags = [c for c in ["B_G", "P_G", "P_GS", "P_CG", "P_SHO", "P_GF", "B_G_DH", "B_G_PH", "B_G_PR"] if c in d.columns]
+    meta = D.drop_duplicates(key)[[c for c in d.columns if c not in num]]
+    tot = D.groupby(key)[num].sum().reset_index()
+    for c in flags: tot[c] = tot[c].clip(upper=1)
+    merged = meta.merge(tot, on=key)[d.columns]
+    for c in num: merged[c] = merged[c].astype("int16")
+    d = pd.concat([d[~dup], merged], ignore_index=True)
+    print("merged", int(dup.sum()), "duplicate rows into", len(merged))
 d.to_parquet("work/games.parquet")
 print(d.shape, d.date.min(), d.date.max())
 print(d.team.nunique(), sorted(d.opp.unique()))
