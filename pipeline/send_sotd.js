@@ -61,7 +61,7 @@ async function main() {
   if (DRY) { const e = email(s, "00000000-0000-0000-0000-000000000000"); const out = arg("--dry-run") || "sotd-email.html"; fs.writeFileSync(out, e.html); console.log("subject:", e.subject, "\nwrote", out); return; }
   const {SUPABASE_URL: U, SUPABASE_SERVICE_ROLE_KEY: K, RESEND_API_KEY: R} = process.env;
   if (!U || !K || !R) { console.log("Email is not set up yet (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY or RESEND_API_KEY missing). Nothing sent."); return; }
-  const db = (p, o = {}) => fetch(U.replace(/\/$/, "") + "/rest/v1/" + p, Object.assign({}, o, {headers: Object.assign({apikey: K, Authorization: "Bearer " + K, "Content-Type": "application/json"}, o.headers || {})}));
+  const db = (p, o = {}) => fetch(U.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/, "") + "/rest/v1/" + p, Object.assign({}, o, {headers: Object.assign({apikey: K, Authorization: "Bearer " + K, "Content-Type": "application/json"}, o.headers || {})}));
   // claim today's send; a second run the same day stops here
   const claim = await db("email_log", {method: "POST", headers: {Prefer: "return=minimal"}, body: JSON.stringify({day: key})});
   if (claim.status === 409) { console.log("Already sent for", key); return; }
