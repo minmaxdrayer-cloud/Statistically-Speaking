@@ -227,7 +227,8 @@ for r in W.to_dict("records"):
     score += 0.35 * int(hashlib.md5((r["pid"] + fk + r["a"] + r["b"]).encode()).hexdigest()[:6], 16) / 0xffffff
     ft = fk.split("|")[0]
     grp = ft + "|" + ("" if ft[1:] in ("first", "firstvs", "sfirst") and len(fk.split("|")) < 3 else fk.split("|")[-1]) + "|" + r["kind"] + r["a"] + r["b"]
-    out.append(dict(pid=r["pid"], fk=fk, txt=txt, sub=sub, bad=bad, score=score, conds=conds, grp=grp, ftype=ft))
+    dt = r.get("date"); dt = pd.Timestamp(dt).strftime("%Y-%m-%d") if ft[1:] in ("game", "gamevs", "first", "firstvs", "sfirst") and not pd.isna(dt) else ""
+    out.append(dict(pid=r["pid"], fk=fk, txt=txt, sub=sub, bad=bad, score=score, conds=conds, grp=grp, ftype=ft, date=dt))
 X = pd.DataFrame(out)
 def weak(c):
     pos = [x for x in c if x[1] == ">=" and x[0] not in ("FGP", "3PP", "CMPP", "YPC")]
@@ -238,12 +239,20 @@ if LG == "nfl":
     X = X[~odd]
 X["sig"] = X.conds.map(str) + X["sub"].str.split(" vs. ").str[0]
 X = X.sort_values("score", ascending=False).drop_duplicates(["pid", "grp"]).drop_duplicates(["pid", "sig"])
+# "Last night's distinctions": earned in the most recent day of games (single-game marks and first-N milestones
+# reached that day). They are always kept on the player's page, even past the usual per-player limits.
+# The NFL plays across a whole week (Thursday to Monday), so its feed covers the last seven days.
+LAST = g.date.max().strftime("%Y-%m-%d")
+FROM = (g.date.max() - pd.Timedelta(days=6 if LG == "nfl" else 0)).strftime("%Y-%m-%d")
+REC = X[(X.date >= FROM) & (X.date != "") & (X.bad == 0)].sort_values("score", ascending=False)
+REC = REC[REC.groupby("pid").cumcount() < 2].head(60)
 X["pair"] = X.conds.map(lambda c: "/".join(x[0] for x in c))
 X["rk_f"] = X.groupby(["pid", "bad", "ftype"]).cumcount(); X["rk_p"] = X.groupby(["pid", "bad", "pair"]).cumcount()
 X = X[(X.rk_f < 4) & (X.rk_p < 5)]
 X["rk"] = X.groupby(["pid", "bad"]).cumcount()
 X = X[((X.bad == 0) & (X.rk < 30)) | ((X.bad == 1) & (X.rk < 10))]
-print(LG, "kept", len(X), X.pid.nunique())
+X = pd.concat([X, REC.loc[REC.index.difference(X.index)]]).sort_values("score", ascending=False)
+print(LG, "kept", len(X), X.pid.nunique(), "| recent", len(REC), "on", LAST)
 
 # ---------------- export ----------------
 os.makedirs("site", exist_ok=True)
@@ -262,10 +271,11 @@ buf += gg.opp.map(tidx).astype("u1").values.tobytes()
 for c in ["home", "slotx"] + U8: buf += gg[c].clip(0, 255).astype("u1").values.tobytes()
 import base64
 open(f"site/{LG}.txt", "w").write(base64.b64encode(gzip.compress(buf, 9)).decode())
-stats = {}
+stats = {}; where = {}
 for r in X.itertuples():
     sp = dict(specs[r.fk]); sp["conds"] = r.conds
-    stats.setdefault(r.pid, []).append([r.txt, r.sub, int(r.bad), sp])
+    where[r.Index] = (r.pid, len(stats.setdefault(r.pid, [])))
+    stats[r.pid].append([r.txt, r.sub, int(r.bad), sp])
 players = []
 for p in keep:
     x = P.loc[p]; t = tot.loc[p]
@@ -275,7 +285,8 @@ for p in keep:
     players.append({"id": p, "n": nmv, "b": b, "d": 9999 if x.new else 0, "g": int(t.n), "y": [int(t.y0), int(t.y1)],
                     "t": tm if isinstance(tm, str) else "", "pos": x.pos if isinstance(x.pos, str) else "", "s": stats.get(p, [])})
 meta = {"teams": [[t, t, TEAMS.get(t, t)] for t in TL], "players": players,
-        "seasons": [int(g.season.min()), int(g.season.max())], "last": g.date.max().strftime("%Y-%m-%d")}
+        "seasons": [int(g.season.min()), int(g.season.max())], "last": g.date.max().strftime("%Y-%m-%d"),
+        "recent": {"day": LAST, "from": FROM, "items": [[pidx[where[i][0]], where[i][1]] for i in REC.index]}}
 js = json.dumps(meta, separators=(",", ":"), allow_nan=False)
 open(f"site/{LG}_players.txt", "w").write(base64.b64encode(gzip.compress(js.encode(), 9)).decode())
 print(LG, "files", os.path.getsize(f"site/{LG}.txt") // 1000, "KB", os.path.getsize(f"site/{LG}_players.txt") // 1000, "KB", round(time.time() - t0))

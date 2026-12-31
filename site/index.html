@@ -68,7 +68,7 @@ button{cursor:pointer}
   <div class="wrap">
     <a class="brand" href="#"><img src="img/logo-96.png" alt="" width="38" height="38"><span>Statistically <b>Speaking</b></span></a>
     <div class="lgs"><a href="#mlb" data-lg="mlb">MLB</a><a href="#nba" data-lg="nba">NBA</a><a href="#nfl" data-lg="nfl">NFL</a></div>
-    <div class="jump"><a href="#" data-j="rof">Real or Fake?</a><a href="#" data-j="tonight">Tonight's Notes</a><a href="#" data-j="player">Distinctions</a><a href="#" data-j="war">Stat War</a><a href="#" data-j="builder">Query the record book</a><a href="#" data-j="about">Methodology</a><a href="#" id="acctbtn" class="acb" hidden>Sign in</a></div>
+    <div class="jump"><a href="#" data-j="rof">Real or Fake?</a><a href="#" data-j="tonight">Tonight's Notes</a><a href="#" data-j="player">Distinctions</a><a href="#" data-j="war">Stat War</a><a href="#" data-j="builder">Query the record book</a><a href="#" data-j="recent" hidden>Latest Distinctions</a><a href="#" data-j="about">Methodology</a><a href="#" id="acctbtn" class="acb" hidden>Sign in</a></div>
   </div>
 </nav>
 
@@ -166,6 +166,10 @@ button{cursor:pointer}
 .tbar .tshow{font-weight:600;font-size:14px;white-space:nowrap}
 .tbar .tshow::after{content:" ▾"} .tbar[aria-expanded="true"] .tshow::after{content:" ▴"}
 #tbody{padding-top:18px}
+#rbody{padding-top:16px}
+.rec .card .who{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.rec .card .who button{border:0;background:none;padding:0;color:var(--ink);font:700 19px Oswald,"Barlow Condensed",sans-serif;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer;text-align:left}
+.rec .card .who span{color:var(--mute);font-size:14px}
 .thead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 20px;margin-bottom:14px}
 .ton h2{font-size:clamp(28px,4vw,40px)}
 .ton .thead p{margin:6px 0 0;color:var(--mute)}
@@ -258,6 +262,14 @@ button{cursor:pointer}
 @media(max-width:600px){.finds li{grid-template-columns:auto minmax(0,1fr);padding:12px}.finds .n{font-size:18px}.finds .t{font-size:16px}.finds .k{grid-column:1/-1}.finds button{grid-column:2;justify-self:start;min-height:36px;padding:6px 12px}}
 .more{margin-top:12px;border:2px solid var(--ink);background:none;color:var(--ink);border-radius:4px;padding:10px 16px;min-height:44px;font-weight:600}
 </style>
+<section class="ton wrap rec" id="recent" hidden aria-label="Last night's distinctions">
+  <button class="tbar" id="rtog" aria-expanded="false" aria-controls="rbody"><span class="tk" id="rk">Last Night's Distinctions</span><span class="tsum" id="rsum"></span><span class="tshow" id="rshow">Show</span></button>
+  <div id="rbody" hidden>
+    <div class="thead"><div><p id="rsub"></p></div><button class="shr" id="rlshare">Share</button></div>
+    <div class="list" id="rlist"></div>
+    <button class="more" id="rmore" hidden>Show all</button>
+  </div>
+</section>
 <section class="war" id="war">
   <div class="wrap">
     <h2>Stat War</h2>
@@ -358,7 +370,7 @@ td button{background:none;border:0;padding:4px 0;color:inherit;text-decoration:u
     <p id="lgnote"></p>
   </div>
   <p id="credits"></p>
-  <p class="foot"><a href="privacy.html">Privacy policy</a></p>
+  <p class="foot">Every player on file: <a href="/mlb/">MLB</a> · <a href="/nba/">NBA</a> · <a href="/nfl/">NFL</a> · <a href="privacy.html">Privacy policy</a></p>
 </footer>
 
 <style>
@@ -965,6 +977,7 @@ function applyRoute(r, phase) {
       const a = byId(r.args[1]), b = byId(r.args[2]); if (a >= 0) setWar("a", a); if (b >= 0) setWar("b", b);
     } else if (r.view === "q") { try { loadSpec(JSON.parse(unb64u(r.args[0] || ""))); } catch (e) {} }
     else if (r.view === "tonight") { openTonight(true); setTimeout(() => go2("tonight"), 50); }
+    else if (r.view === "recent") { openRecent(true); setTimeout(() => go2("recent"), 50); }
     else if (r.view === "rof") setTimeout(() => go2("rof"), 50);
   } else {
     if (r.view === "war") go2("war");
@@ -1002,6 +1015,39 @@ async function tonight() {
     return `<article class="tg"><header><h3>${esc(nick(g.a))} at ${esc(nick(g.h))}</h3><span>${g.d.toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"})}${g.w ? ` · Week ${g.w}` : ""}</span></header><ul>${notes.join("")}</ul></article>`;
   }).join("")}</div>` + (list.length > shown.length ? `<button class="more" id="tmore">Show all ${list.length} games</button>` : "");
 }
+// ---- Last night's distinctions: new entries from the most recent day of games (NBA), or week (NFL) ----
+let RALL = false;
+function fmtDay(k) { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); }
+function recent() {
+  const s = st(), sec = $("recent"), R = s && s.meta && s.meta.recent;
+  const items = R ? R.items.filter(([i, k]) => s.meta.players[i] && s.meta.players[i].s[k]) : [];
+  const last = R ? fmtDay(R.day) : null, age = last ? (Date.now() - last) / 864e5 : 99;
+  // shown only while it is fresh: the morning after (NBA) or that week (NFL); MLB updates once a year
+  const show = L !== "mlb" && items.length && age < (L === "nfl" ? 8 : 3.5);
+  sec.hidden = !show; document.querySelector('[data-j="recent"]').hidden = !show;
+  if (!show) return;
+  const y = new Date(); y.setDate(y.getDate() - 1); y.setHours(0, 0, 0, 0);
+  const longD = d => d.toLocaleDateString(undefined, {weekday: "long", month: "long", day: "numeric"});
+  const title = L === "nfl" ? "This Week's Distinctions" : last.getTime() === y.getTime() ? "Last Night's Distinctions" : "Latest Distinctions";
+  $("rk").textContent = title;
+  const names = [...new Set(items.map(([i]) => s.meta.players[i].n))];
+  $("rsum").textContent = `${items.length} new ${items.length === 1 ? "entry" : "entries"} · ${names.slice(0, 2).join(", ")}${names.length > 2 ? ` + ${names.length - 2} more` : ""}`;
+  $("rsub").textContent = L === "nfl"
+    ? `Entered into the record during the week ending ${longD(last)}. Each is the only such performance on file.`
+    : `Entered into the record on ${longD(last)}. Each is the only such performance on file.`;
+  const cap = RALL ? items.length : 8;
+  $("rlist").innerHTML = items.slice(0, cap).map(([i, k]) => { const p = s.meta.players[i], x = p.s[k];
+    return `<div class="card"><div class="who"><button data-rp="${i}">${esc(p.n)}</button><span>${esc([p.t, p.pos].filter(Boolean).join(" · "))}</span></div><div class="cond">${esc(x[0])}</div><div class="foot"><span>${esc(x[1] || "")}</span><span><button class="gbtn" data-sh="${i}:${k}">Share</button> <button class="gbtn" data-g="${i}:${k}">Graphic</button> <button data-q="${i}:${k}">See the list</button></span></div></div>`; }).join("");
+  $("rmore").hidden = items.length <= cap; $("rmore").textContent = `Show all ${items.length}`;
+}
+function openRecent(open) {
+  $("rtog").setAttribute("aria-expanded", open ? "true" : "false"); $("rbody").hidden = !open;
+  $("rshow").textContent = open ? "Hide" : "Show";
+}
+$("rtog").addEventListener("click", () => { const o = $("rbody").hidden; openRecent(o); if (o) track("recent_open", {league: L}); });
+$("rmore").addEventListener("click", () => { RALL = true; recent(); });
+$("rlshare").addEventListener("click", () => share(`#${L}/recent`, $("rk").textContent));
+$("rlist").addEventListener("click", e => { const b = e.target.closest("[data-rp]"); if (b) { pick(+b.dataset.rp); $("player").scrollIntoView({behavior: "smooth", block: "start"}); } });
 function openTonight(open) {
   $("ttog").setAttribute("aria-expanded", open ? "true" : "false"); $("tbody").hidden = !open;
   $("tshow").textContent = open ? "Hide notes" : "Show notes";
@@ -1101,7 +1147,7 @@ async function go(lg, saved, route) {
   showPlayer(cur >= 0 ? cur : s.order[0]);
   const pend = PEND; PEND = null;
   loadSpec(pend || (saved && saved.lg === lg && saved.spec ? saved.spec : cfg.start));
-  tonight();
+  tonight(); RALL = false; openRecent(false); recent();
   applyRoute(route, "meta");
   try { await s.engP; } catch (err) { if (L === lg) $("status").textContent = "Couldn't load game logs: " + err.message; return; }
   if (L !== lg) return;

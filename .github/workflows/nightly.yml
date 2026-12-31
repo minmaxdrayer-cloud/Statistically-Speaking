@@ -39,6 +39,8 @@ jobs:
           node pipeline/check.js mlb 150
           node pipeline/check.js nba 300
           node pipeline/check.js nfl 300
+      - name: Build player pages and sitemap
+        run: node pipeline/pages.js
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

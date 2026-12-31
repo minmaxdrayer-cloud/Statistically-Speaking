@@ -19,6 +19,11 @@ let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 let ok=0,bad=[];const t0=Date.now();
 for(let k=0;k<K;k++){const [i,s]=all[Math.floor(rnd()*all.length)];const r=E.run(s[3]);
  if(r.hits.length===1&&r.hits[0].p===i)ok++;else bad.push([meta.players[i].n,s[0],s[1],r.hits.length,r.hits.slice(0,3).map(h=>meta.players[h.p].n)]);}
-const pass=ok>=Math.floor(K*0.99);console.log(pass?'PASS':'FAIL',lg,'stats',all.length,'ok',ok,'of',K,Math.round((Date.now()-t0)/K),'ms/query');console.log(JSON.stringify(bad.slice(0,6),null,1));
+const pass=ok>=Math.floor(K*0.99);
+// every "last night's distinction" is checked, not a sample
+let rbad=0;const RI=(meta.recent&&meta.recent.items)||[];
+for(const [i,k] of RI){const p=meta.players[i],s=p&&p.s[k];const r=s?E.run(s[3]):{hits:[]};if(!(r.hits.length===1&&r.hits[0].p===i)){rbad++;console.log('recent FAIL',p&&p.n,s&&s[0]);}}
+console.log(rbad?'FAIL':'PASS',lg,'recent',RI.length-rbad,'of',RI.length,meta.recent?meta.recent.day:'');
+if(rbad)process.exitCode=1;console.log(pass?'PASS':'FAIL',lg,'stats',all.length,'ok',ok,'of',K,Math.round((Date.now()-t0)/K),'ms/query');console.log(JSON.stringify(bad.slice(0,6),null,1));
 
 if(!(ok>=Math.floor(K*0.99)))process.exit(1);

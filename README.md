@@ -9,6 +9,8 @@ A deadpan record book of oddly specific MLB, NBA and NFL distinctions — the "o
 - **Stat of the Day:** one completely useless stat, every day.
 - **Real or Fake?:** a daily game. Three statistics, one fabricated (a record raised just past the truth); identify the fabrication.
 - **At-bat and plate-appearance windows (MLB hitters):** “first N” queries can count at-bats or plate appearances instead of games, from `site/pa.txt` (one byte per plate appearance, built by `pipeline/mlb_pa.py`).
+- **Latest distinctions:** a collapsed bar below the player section listing the distinctions earned in the most recent night of NBA games (or week of NFL games). Built by `pipeline/nbanfl_gen.py` into each league's `recent` list; every one is re-checked by `check.js`.
+- **Player pages for search engines:** `pipeline/pages.js` writes a plain page for every player and team with distinctions (`/nba/stephen-curry/`), a page per league listing them all, and `sitemap.xml`. Built at deploy time, not committed.
 - **Tonight's Notes:** a pregame packet of player and team distinctions for every NBA and NFL game on today's schedule.
 - **Team mode:** franchise distinctions, team-vs-team Stat War, and teams in the query tool.
 - **Shareable links:** every player, distinction, Stat War, query, Tonight's Notes and Real or Fake? has its own address.

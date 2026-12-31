@@ -7,3 +7,6 @@ nba/
 nfl/
 __pycache__/
 events/
+site/mlb/
+site/nba/
+site/nfl/
